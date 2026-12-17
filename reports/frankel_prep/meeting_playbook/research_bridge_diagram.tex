@@ -1,0 +1,108 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\definecolor{ink}{HTML}{1B2130}
+\definecolor{mine}{HTML}{B5541C}   % my research (markets)
+\definecolor{his}{HTML}{1F6F8B}    % his research (turbulence)
+\definecolor{prop}{HTML}{2F4FC4}   % the proposal
+\definecolor{badc}{HTML}{B3261E}
+\definecolor{okc}{HTML}{1D7A4F}
+
+\tikzset{
+  card/.style={draw, rounded corners=3pt, align=left, inner sep=6pt, text width=9.0cm, font=\small, line width=0.6pt},
+  mcard/.style={card, draw=mine, fill=mine!6},
+  hcard/.style={card, draw=his, fill=his!6},
+  head/.style={rounded corners=3pt, align=center, inner sep=6pt, text width=9.0cm, minimum height=1.5cm, font=\large\bfseries, text=white},
+  take/.style={card, text width=9.0cm, font=\small\itshape},
+  r1/.style={minimum height=2.35cm}, r2/.style={minimum height=1.75cm}, r3/.style={minimum height=1.75cm},
+  rq/.style={draw=prop, fill=prop!7, rounded corners=3pt, align=left, inner sep=5pt, text width=4.75cm, minimum height=2.3cm, font=\small, line width=0.6pt},
+  arr/.style={-{Stealth[length=2.6mm]}, line width=0.9pt},
+  feed/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, densely dashed},
+  tag/.style={font=\scriptsize\bfseries, inner sep=1.5pt, fill=white},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=3.5mm]
+
+% ------------------------------------------------------------ title
+\node[font=\LARGE\bfseries, text=ink] (title) at (0,0) {From my research and Prof.\ Frankel's research to one proposal};
+\node[font=\normalsize, text=ink!80, below=1.5mm of title] (sub) {Learnable Gaussian representations of crypto implied-volatility surfaces};
+
+% ------------------------------------------------------------ LEFT: my research
+\node[head, fill=mine, below left=10mm and 12mm of sub.south, anchor=north east] (mh) {MY RESEARCH\\[-1pt]{\normalsize\mdseries crypto volatility (data, statistics, ML)}};
+\node[mcard, r1, below=of mh] (m1) {\textbf{1. Optimal volatility power $p^*(h)$}\\
+  Which power of $|r|$ best tracks \emph{future} volatility?\\
+  BTC: $p^*\approx0.95\,h^{-0.13}$, falls with horizon $h$.\\
+  The structure \textbf{breaks when vol-of-vol spikes} ($d=0.95$).};
+\node[mcard, r2, below=of m1] (m2) {\textbf{2. Network log-ARCH, 23 coins}\\
+  Same-day spillovers $\rho\approx0.77$.\\
+  Mostly \textbf{one common market factor}.};
+\node[mcard, r3, below=of m2] (m3) {\textbf{3. Methods I bring}\\
+  Walk-forward evaluation, forecast losses, 2SLS;\\
+  ML evaluation (co-first author, paper under review at ARR); PyTorch, GPUs.};
+\node[take, draw=mine, minimum height=1.1cm, below=of m3] (mt) {\textbf{Lesson:} market volatility is \emph{multiscale}, and its structure \emph{changes in stress}.};
+
+% ------------------------------------------------------------ RIGHT: his research
+\node[head, fill=his, below right=10mm and 12mm of sub.south, anchor=north west] (hh) {PROF.\ FRANKEL'S RESEARCH\\[-1pt]{\normalsize\mdseries turbulence and ML for flows (Technion)}};
+\node[hcard, r1, below=of hh] (h1) {\textbf{1. Gaussian field representation}\\
+  $\mathbf u(\mathbf x)\approx\sum_i \mathbf a_i\,e^{-\frac12(\mathbf x-\boldsymbol\mu_i)^{\!\top}\Sigma_i^{-1}(\mathbf x-\boldsymbol\mu_i)}$\\
+  Compression $>10^3$--$10^4$ (Shenoy \& Frankel 2026).};
+\node[hcard, r2, below=of h1] (h2) {\textbf{2. Key finding}\\
+  Velocity: accurate.\quad \textcolor{badc}{\textbf{Enstrophy (derivatives): degrades.}}\\
+  Best fix: \textbf{anisotropic} Gaussians. Geometry, not parameter count.};
+\node[hcard, r3, below=of h2] (h3) {\textbf{3. Tools from his field}\\
+  Physics-informed losses (PINNs); LES (resolved vs subgrid);\\
+  Taylor--Green transition; Lagrangian particle tracking.};
+\node[take, draw=his, minimum height=1.1cm, below=of h3] (ht) {\textbf{Lesson:} compact representations get values right; \emph{derivatives} are the hard part.};
+
+% ------------------------------------------------------------ CENTRE: shared problem
+\coordinate (mid) at ($(mt.south)!0.5!(ht.south)$);
+\node[draw=ink, fill=ink!4, rounded corners=4pt, line width=0.8pt, align=center, text width=13cm, inner sep=7pt, font=\small, below=12mm of mid] (bridge) {
+  {\large\bfseries The shared problem}\\[3pt]
+  An \textbf{option-implied volatility surface} $w(k,\tau)$ is a smooth multiscale field, like a flow.\\
+  Its \emph{values} (prices) are easy to fit. Its \emph{derivatives} are what traders use:\\
+  risk-neutral density, \ \ no-arbitrage ($g(k)\ge0$, $\partial_\tau w\ge0$), \ \ local volatility $\sigma^2_{\text{loc}}=\partial_\tau w/g$.\\[3pt]
+  \textbf{prices : density \;=\; velocity : enstrophy}};
+
+\draw[arr, mine] (mt.south) |- ($(bridge.north west)+(1.2,0.45)$) -- ($(bridge.north west)+(1.2,0)$);
+\draw[arr, his]  (ht.south) |- ($(bridge.north east)+(-1.2,0.45)$) -- ($(bridge.north east)+(-1.2,0)$);
+\node[tag, text=mine] at ($(mt.south)+(0,-0.45)$) {the market question + data};
+\node[tag, text=his]  at ($(ht.south)+(0,-0.45)$) {the method + its known failure};
+
+% ------------------------------------------------------------ BOTTOM: proposal
+\node[draw=prop, fill=prop, text=white, rounded corners=4pt, font=\large\bfseries, align=center, text width=20.6cm, inner sep=6pt, below=9mm of bridge] (ph) {
+  THE PROPOSAL \quad {\normalsize\mdseries $w(k,\tau)=w_{\text{SSVI}}+\sum_i a_i\,e^{-\frac12(x-\mu_i)^{\!\top}\Sigma_i^{-1}(x-\mu_i)},\ \ x=(k,\log\tau)$, trained with no-arbitrage penalties}};
+\draw[arr, prop] (bridge.south) -- (ph.north);
+
+\node[rq, below=4mm of ph.south west, anchor=north west] (r1) {\textbf{RQ1 Compression vs derivative fidelity}\\ Do anisotropic Gaussians keep the density and local vol accurate, as they kept enstrophy?};
+\node[rq, right=2.5mm of r1] (r2) {\textbf{RQ2 Arbitrage-free fitting}\\ No-arbitrage as PINN-style penalties on a dense grid; compare with SSVI and neural smoothers.};
+\node[rq, right=2.5mm of r2] (r3) {\textbf{RQ3 Complexity as stress}\\ Does the number of Gaussians needed rise in crashes, like a flow becoming turbulent?};
+\node[rq, right=2.5mm of r3] (r4) {\textbf{RQ4 Lagrangian dynamics}\\ Track Gaussians day to day like particles; can their motion forecast the surface?};
+
+% where each RQ comes from (small origin tags under each RQ)
+\foreach \r/\a/\b in {
+  r1/{his: anisotropy}/{finance: Breeden--Litzenberger, Dupire},
+  r2/{his: PINNs}/{finance: Durrleman, calendar no-arb},
+  r3/{his: Taylor--Green}/{mine: $p^*$ breaks with vol-of-vol},
+  r4/{his: particle tracking}/{mine: common factor (network)}}{
+  \node[font=\scriptsize, align=left, text width=4.75cm, below=1.2mm of \r] (\r o) {\textcolor{his}{$\blacktriangleright$ \a}\\ \textcolor{mine}{$\blacktriangleright$ \b}};
+}
+
+% outputs
+\node[draw=okc, fill=okc!7, rounded corners=3pt, font=\small, align=left, text width=20.6cm, inner sep=6pt, below=4mm of $(r1o.south west)!0.5!(r4o.south east)$] (out) {
+  \textbf{First step:} Deribit BTC options $\to$ SSVI baseline $\to$ $N=5,10,20,40$ Gaussians (isotropic vs anisotropic) $\to$ one figure: fit error and arbitrage violations vs $N$.\\
+  \textbf{Outputs (Jan--May 2027):} paper $\;\cdot\;$ open-source Gaussian-surface library with derivative diagnostics $\;\cdot\;$ benchmark of crypto surface snapshots};
+
+% legend
+\node[font=\scriptsize, below=2.5mm of out.south] {
+  \textcolor{mine}{$\blacksquare$} my research \quad
+  \textcolor{his}{$\blacksquare$} Prof.\ Frankel's research \quad
+  \textcolor{prop}{$\blacksquare$} the joint proposal \quad
+  The link is an analogy in representation and failure mode, not a claim that markets obey fluid equations.};
+
+\end{tikzpicture}
+\end{document}

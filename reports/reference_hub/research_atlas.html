@@ -1,0 +1,486 @@
+<title>Aditya's Research Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with a sticky section index; figures may run a little wider. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2130; --muted:#5b6476; --rule:#d9dde5;
+  --accent:#2f4fc4; --accent-soft:#e5eafb; --warn:#a6560b; --warn-soft:#fbefe1;
+  --good:#1d7a4f; --good-soft:#e2f3ea; --bad:#b3261e;
+  --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c; --panel:#1a1f29; --fg:#e4e7ee; --muted:#9aa3b5; --rule:#2c3341;
+  --accent:#8da2ff; --accent-soft:#232c4a; --warn:#f0a65a; --warn-soft:#3a2a18;
+  --good:#5fd19a; --good-soft:#173326; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c; --panel:#1a1f29; --fg:#e4e7ee; --muted:#9aa3b5; --rule:#2c3341;
+  --accent:#8da2ff; --accent-soft:#232c4a; --warn:#f0a65a; --warn-soft:#3a2a18;
+  --good:#5fd19a; --good-soft:#173326; --bad:#ff8a80; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:s}
+nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
+nav a:hover,nav a:focus-visible{background:var(--accent-soft);color:var(--fg);outline:none}
+main{min-width:0}
+header h1{font:650 clamp(30px,5vw,44px)/1.1 var(--f-display);margin:0 0 8px;text-wrap:balance}
+header p{color:var(--muted);margin:0;max-width:62ch}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+section{padding-top:44px;scroll-margin-top:16px}
+h2{font:650 26px/1.2 var(--f-display);margin:6px 0 12px;text-wrap:balance}
+h3{font:600 17px/1.3 var(--f-body);margin:22px 0 6px}
+p,li{max-width:68ch}
+ul{padding-left:1.2em}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+.math{font-family:var(--f-mono);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;overflow-x:auto;white-space:pre;font-size:14px;line-height:1.7}
+figure{margin:18px 0;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px}
+figure svg{display:block;width:100%;height:auto;color:var(--fg)}
+figure img{display:block;margin:0 auto;background:#fff;border-radius:4px}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px;max-width:none}
+.scroll{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 0}
+.stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:650 24px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.note{border-radius:8px;padding:10px 14px;margin:14px 0;font-size:15px}
+.note.key{background:var(--accent-soft)}
+.note.warn{background:var(--warn-soft)}
+.note.say{background:var(--good-soft)}
+.note b:first-child{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.tl{list-style:none;padding:0;margin:16px 0;border-left:2px solid var(--rule)}
+.tl li{position:relative;padding:0 0 14px 20px;max-width:none}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.tl li.future::before{border-style:dashed;border-color:var(--muted)}
+.tl time{font:600 12.5px var(--f-mono);color:var(--accent);display:block}
+.tl li.future time{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.card h3{margin-top:4px}
+.card ul{margin:6px 0;font-size:14.5px}
+.chip{display:inline-block;font:600 11px/1 var(--f-mono);padding:4px 7px;border-radius:999px;letter-spacing:.03em;vertical-align:2px;margin-right:6px}
+.chip.done{background:var(--good-soft);color:var(--good)}
+.chip.now{background:var(--accent-soft);color:var(--accent)}
+.chip.todo{background:var(--warn-soft);color:var(--warn)}
+.road td:first-child{white-space:nowrap}
+a{color:var(--accent)}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:8px}nav{position:static}nav ol{display:flex;flex-wrap:wrap;gap:4px}nav a{border:1px solid var(--rule)}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+<nav aria-label="Sections"><ol>
+  <li><a href="#overview">Overview</a></li>
+  <li><a href="#timeline">Timeline</a></li>
+  <li><a href="#pstar">p* method</a></li>
+  <li><a href="#law">Horizon law</a></li>
+  <li><a href="#r2">The R² story</a></li>
+  <li><a href="#bug">√h bug</a></li>
+  <li><a href="#network">Network log-ARCH</a></li>
+  <li><a href="#bridge">Frankel bridge</a></li>
+  <li><a href="#proposal">Gaussian surfaces</a></li>
+  <li><a href="#say">Say / don't say</a></li>
+  <li><a href="#roadmap">Roadmap</a></li>
+</ol></nav>
+
+<main>
+<header id="overview">
+  <div class="eyebrow">Personal reference · updated 17 Oct 2026</div>
+  <h1>Aditya's Research Atlas</h1>
+  <p>Everything I have built, what each result honestly means, and what comes next. Read top to bottom before a meeting; jump by section when revising.</p>
+  <div class="stats">
+    <div class="stat"><b>19,225</b><span>BTC daily p* values (3,845 days × 5 horizons)</span></div>
+    <div class="stat"><b>0.946·h<sup>−0.126</sup></b><span>horizon law fitted on all points</span></div>
+    <div class="stat"><b>ρ ≈ 0.77</b><span>crypto volatility spillover, 23 coins</span></div>
+    <div class="stat"><b>Co-first</b><span>author, ML paper under review at ARR</span></div>
+  </div>
+</header>
+
+<section id="timeline">
+  <div class="eyebrow">What I have done</div>
+  <h2>Timeline and accomplishments</h2>
+  <div class="grid2">
+    <div class="card"><h3>Research</h3><ul>
+      <li><b>Adaptive-power volatility (BTC):</b> the best power for tracking future volatility falls with horizon; departures line up with vol-of-vol spikes.</li>
+      <li><b>27-asset re-test:</b> purged targets, 21-day re-estimation, bootstrap intervals.</li>
+      <li><b>Network log-ARCH pilot:</b> Mattera &amp; Otto (2023) model on 23 coins, 2SLS, DM tests.</li>
+      <li><b>ML paper:</b> <i>Direct Suppression Is Not Unlearning: Reference-Calibrated Audits for Vision-Language Models</i>. Co-first author, under review at ACL Rolling Review.</li>
+    </ul></div>
+    <div class="card"><h3>Work and outreach</h3><ul>
+      <li>Interning at <b>BISAG</b> (current).</li>
+      <li><b>622</b> research-internship emails logged, including 150 quant/finance professors sent on 14 Oct.</li>
+      <li><b>Prof. Steven Frankel (Technion):</b> positive reply; 3-page research outline sent.</li>
+      <li><b>Prof. Philipp Otto (Glasgow):</b> findings summary and network pilot sent; discussion planned for early November.</li>
+    </ul></div>
+  </div>
+  <ol class="tl">
+    <li><time>12 Oct 2026</time>Multi-asset p* re-test and network log-ARCH pilot finished; findings summary sent to Prof. Otto.</li>
+    <li><time>14 Oct 2026</time>150 quant emails sent. Frankel replies positively. Found the √h scaling bug in the forecast comparison.</li>
+    <li><time>15 Oct 2026</time>Research outline for Frankel ("Learnable Gaussian Representations of Crypto Implied-Volatility Surfaces"). Horizon law refitted on all 19,225 points. First call missed (no Zoom link shared); moved to Sunday.</li>
+    <li class="future"><time>Sun 18 Oct 2026 · 10:00 Israel = 12:30 IST</time>Call with Prof. Frankel and Dhanush Shenoy.</li>
+    <li class="future"><time>Early Nov 2026</time>Discussion with Prof. Otto about collaborating.</li>
+    <li class="future"><time>Jan – May 2027</time>Target window for an on-site research stay.</li>
+  </ol>
+</section>
+
+<section id="pstar">
+  <div class="eyebrow">Project 1 · method</div>
+  <h2>How p* is computed</h2>
+  <p>The question: which power <span class="mono">p</span> makes a backward-looking volatility measure track <i>future</i> volatility best, and does that power depend on the horizon? Data: daily closes from Yahoo Finance, BTC from Sep 2014 to Sep 2026.</p>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 900 230" role="img" aria-label="Pipeline: daily returns feed a power measure for 49 powers and a future realised volatility target; both are z-scored, compared by mean absolute error, and the argmin is p star, repeated every day in an expanding walk-forward." style="min-width:640px">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+        <rect x="10" y="85" width="120" height="56" rx="8" fill="none" stroke="currentColor"/>
+        <text x="70" y="108" text-anchor="middle" font-weight="600">daily returns</text>
+        <text x="70" y="126" text-anchor="middle" opacity=".7">r_t = Δ log price</text>
+
+        <rect x="190" y="20" width="200" height="66" rx="8" fill="none" stroke="currentColor"/>
+        <text x="290" y="44" text-anchor="middle" font-weight="600">power measure M_t(p)</text>
+        <text x="290" y="62" text-anchor="middle" opacity=".7">trailing 252 days</text>
+        <text x="290" y="77" text-anchor="middle" opacity=".7">49 powers, 0.10 – 3.00</text>
+
+        <rect x="190" y="140" width="200" height="66" rx="8" fill="none" stroke="currentColor"/>
+        <text x="290" y="164" text-anchor="middle" font-weight="600">target RV_{t,h}</text>
+        <text x="290" y="182" text-anchor="middle" opacity=".7">√(Σ r² over next h days)</text>
+        <text x="290" y="197" text-anchor="middle" opacity=".7">h = 1, 3, 7, 14, 30</text>
+
+        <rect x="450" y="85" width="150" height="56" rx="8" fill="none" stroke="currentColor"/>
+        <text x="525" y="108" text-anchor="middle" font-weight="600">z-score both</text>
+        <text x="525" y="126" text-anchor="middle" opacity=".7">shape, not level</text>
+
+        <rect x="650" y="85" width="110" height="56" rx="8" fill="none" stroke="currentColor"/>
+        <text x="705" y="108" text-anchor="middle" font-weight="600">MAE(p)</text>
+        <text x="705" y="126" text-anchor="middle" opacity=".7">on all past days</text>
+
+        <rect x="800" y="85" width="90" height="56" rx="8" style="fill:var(--accent-soft);stroke:var(--accent)"
+        <text x="845" y="108" text-anchor="middle" font-weight="600" style="fill:var(--accent)"p*_{t,h}</text>
+        <text x="845" y="126" text-anchor="middle" opacity=".8">argmin</text>
+
+        <path d="M130 105 L188 60" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+        <path d="M130 121 L188 168" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+        <path d="M390 60 L448 103" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+        <path d="M390 170 L448 124" stroke="currentColor" fill="none" marker-end="url(#ar)"/>
+        <line x1="600" y1="113" x2="648" y2="113" stroke="currentColor" marker-end="url(#ar)"/>
+        <line x1="760" y1="113" x2="798" y2="113" stroke="currentColor" marker-end="url(#ar)"/>
+        <path d="M845 141 C845 215 560 222 525 150" stroke-dasharray="4 4" fill="none" marker-end="url(#ar)" style="stroke:var(--accent)"
+        <text x="690" y="212" text-anchor="middle" style="fill:var(--accent)"next day: add one day, repeat (expanding, min 504 days)</text>
+      </g>
+    </svg></div>
+    <figcaption>One day of the walk-forward. Every arrow uses only data available before day t, so p* is out-of-sample.</figcaption>
+  </figure>
+  <div class="math">V_t(p) = (1/n) Σ_{i=1..n} |r_{t−i} − μ_t|^p ,   M_t(p) = V_t(p)^{1/p} ,   n = 252
+RV_{t,h} = ( Σ_{j=0..h−1} r_{t+j}² )^{1/2}
+L_t(p)   = mean over s&lt;t of | z(M_s(p)) − z(RV_{s,h}) |
+p*_{t,h} = argmin_p L_t(p)</div>
+  <div class="note key"><b>Key idea</b>Because both sides are z-scored, p* answers "which power tracks the <i>ups and downs</i> of future volatility", not "which power gets the level right". That is why the √h bug (below) does not touch the horizon law.</div>
+  <ul>
+    <li><b>Power-mean inequality:</b> M_t(p) never decreases as p grows. Higher p puts more weight on large moves.</li>
+    <li><b>Flat loss:</b> the loss is within about 2% between p = 0.2 and 1.2, while p = 2–3 is 6–7% worse. So p* is weakly identified inside the low-power region.</li>
+    <li><b>Persistence:</b> lag-1 autocorrelation is 0.999 but mostly mechanical; on non-overlapping 100-day blocks it is about 0.87 and fades within about 20 days.</li>
+  </ul>
+</section>
+
+<section id="law">
+  <div class="eyebrow">Project 1 · result</div>
+  <h2>The horizon law (BTC only)</h2>
+  <figure>
+    <svg viewBox="0 0 560 300" role="img" aria-label="Mean p star falls from 0.91 at one day to 0.57 at thirty days; both power-law fits follow the five means closely.">
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="currentColor">
+        <g stroke="currentColor" stroke-opacity=".15">
+          <line x1="60" y1="30" x2="520" y2="30"/><line x1="60" y1="74" x2="520" y2="74"/><line x1="60" y1="118" x2="520" y2="118"/><line x1="60" y1="162" x2="520" y2="162"/><line x1="60" y1="206" x2="520" y2="206"/>
+        </g>
+        <line x1="60" y1="250" x2="520" y2="250" stroke="currentColor" stroke-opacity=".5"/>
+        <g text-anchor="end" opacity=".75"><text x="52" y="34">1.0</text><text x="52" y="78">0.9</text><text x="52" y="122">0.8</text><text x="52" y="166">0.7</text><text x="52" y="210">0.6</text><text x="52" y="254">0.5</text></g>
+        <g text-anchor="middle" opacity=".75"><text x="60" y="268">1</text><text x="208.6" y="268">3</text><text x="323.2" y="268">7</text><text x="417" y="268">14</text><text x="520" y="268">30</text></g>
+        <text x="290" y="290" text-anchor="middle" opacity=".75">horizon h, days (log scale)</text>
+        <text x="16" y="140" transform="rotate(-90 16 140)" text-anchor="middle" opacity=".75">mean p*</text>
+        <polyline fill="none" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4" stroke-width="1.6" points="60,47.6 153.7,85.6 208.6,106.2 277.7,130.5 323.2,145.8 371.4,161.1 417,175 465.2,188.9 520,204"/>
+        <polyline fill="none" stroke-width="2.2" points="60,53.8 153.7,88.4 208.6,107.6 277.7,130.1 323.2,144.3 371.4,158.6 417,171.5 465.2,184.6 520,198.8" style="stroke:var(--accent)"
+        <g style="fill:var(--warn)"<circle cx="60" cy="68.7" r="5"/><circle cx="208.6" cy="89.4" r="5"/><circle cx="323.2" cy="136" r="5"/><circle cx="417" cy="161.6" r="5"/><circle cx="520" cy="220.1" r="5"/></g>
+        <g font-size="11"><text x="67" y="72">0.91</text><text x="216" y="86">0.86</text><text x="330" y="132">0.76</text><text x="424" y="158">0.70</text><text x="507" y="238" text-anchor="end">0.57</text></g>
+        <g transform="translate(330 40)">
+          <circle cx="0" cy="0" r="5" style="fill:var(--warn)"<text x="12" y="4">mean of daily p*</text>
+          <line x1="-8" y1="18" x2="8" y2="18" stroke-width="2.2" style="stroke:var(--accent)"<text x="12" y="22">0.946·h^−0.126 (all points)</text>
+          <line x1="-8" y1="36" x2="8" y2="36" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4" stroke-width="1.6"/><text x="12" y="40">0.960·h^−0.136 (5 means)</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Mean walk-forward p* at each horizon (from <code>btc_horizon_power_law_by_horizon.csv</code>) with both fitted laws. Both fits have almost the same shape.</figcaption>
+  </figure>
+  <p><b>Intuition:</b> over one day, recent large moves matter, so a power near 1 works. Over a month, individual jumps average out, and lower powers that weight typical moves track better.</p>
+  <h3>Supporting results</h3>
+  <ul>
+    <li><b>Regimes (h = 1):</b> mean p* is 1.08 in high-volatility periods, versus 0.87 in low and 0.72 in normal periods.</li>
+    <li><b>Vol-of-vol:</b> on days where |p* − law| &gt; 0.75, the 21-day vol-of-vol averages 0.0089, against 0.0048 on other days (Cohen's d = 0.95). Medians are similar, so the effect comes from a heavy upper tail. <i>The law breaks down when volatility itself becomes unstable.</i></li>
+    <li><b>Drawdowns:</b> deeper drawdowns go with higher p* (Spearman −0.60, BTC, h = 7). This is descriptive, not causal.</li>
+  </ul>
+  <figure>
+    <img src="img/btc_horizon_power_error_over_time.png" alt="BTC p star versus the horizon law over time" loading="lazy">
+    <figcaption>BTC daily p* against the law over time. p* stays close for long stretches, then departs for weeks or months in turbulent periods (2017, 2019, March–June 2020).</figcaption>
+  </figure>
+  <h3>Is it BTC-only? The 27-asset check</h3>
+  <p>With an h-day purge and 21-day re-estimation, b &lt; 0 for 61% of assets and significantly so for 39%. BTC since 2014 gives b = −0.134 [−0.21, −0.07], so purging did not create the BTC result. The S&amp;P 500 and gold are flat; FIL, XLM, XRP, HBAR and EUR/USD go the other way.</p>
+  <figure>
+    <img src="img/N1_horizon_exponents.png" alt="Horizon exponent b with 90% bootstrap intervals for 27 assets" loading="lazy">
+    <figcaption>Horizon exponent b with 90% bootstrap intervals across assets.</figcaption>
+  </figure>
+  <div class="note warn"><b>Careful</b>ETH is sample-dependent: b = −0.03 in the main study (2017 onwards) and −0.22 in this check (2020 onwards, purged). Don't present them as the same result.</div>
+</section>
+
+<section id="r2">
+  <div class="eyebrow">Project 1 · statistics</div>
+  <h2>The R² story: 0.91 versus 0.064</h2>
+  <p>The same law gives two very different R² values, depending on what it is fitted to.</p>
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-label="Fitting five averages gives R squared 0.91. Fitting all 19,225 daily points gives 0.064, because 65 percent of the variation is a common date level, and horizon explains 18 percent of the remaining within-day variation, about 6 percent of the total.">
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+        <text x="0" y="18" font-weight="600">Fit on 5 averages</text>
+        <rect x="0" y="28" width="640" height="26" rx="4" fill="currentColor" fill-opacity=".08"/>
+        <rect x="0" y="28" width="582" height="26" rx="4" style="fill:var(--accent)"
+        <text x="10" y="46" font-weight="600" style="fill:var(--panel)"R² = 0.91: averaging removed the day-to-day noise</text>
+
+        <text x="0" y="98" font-weight="600">Fit on all 19,225 daily points: where the variance of log p* sits</text>
+        <rect x="0" y="108" width="416" height="34" fill="currentColor" fill-opacity=".22"/>
+        <rect x="416" y="108" width="40" height="34" style="fill:var(--accent)"
+        <rect x="456" y="108" width="184" height="34" fill="currentColor" fill-opacity=".08"/>
+        <text x="208" y="130" text-anchor="middle">common date level 65%</text>
+        <text x="548" y="130" text-anchor="middle">other within-day 29%</text>
+        <line x1="436" y1="146" x2="436" y2="166" style="stroke:var(--accent)"
+        <text x="436" y="182" text-anchor="middle" font-weight="600" style="fill:var(--accent)"horizon ≈ 6% → R² = 0.064</text>
+        <text x="436" y="200" text-anchor="middle" opacity=".7">(18% of the 35% within-day share)</text>
+      </g>
+    </svg>
+    <figcaption>Most of the movement in p* is calm versus turbulent periods, which shift all horizons together. Horizon explains 18% of the variation within a day, which works out to about 6% of the total and matches the all-points R².</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Fit</th><th>a</th><th>b</th><th>R²</th></tr></thead>
+    <tbody>
+      <tr><td>Old law (5 means), scored on all days</td><td>0.960</td><td>−0.136</td><td>0.064</td></tr>
+      <tr><td><b>Least squares on all days</b></td><td><b>0.946</b></td><td><b>−0.126</b></td><td><b>0.064</b></td></tr>
+      <tr><td>Log–log OLS on all days</td><td>0.816</td><td>−0.161</td><td>0.063 (on log p*)</td></tr>
+      <tr><td>Within-day (date fixed effects)</td><td>–</td><td>−0.161</td><td>0.18 (within)</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Is the decline real?</b> Yes. A bootstrap that resamples whole years gives a 90% interval for b of [−0.29, −0.04], entirely below zero.</li>
+    <li><b>Is it stable?</b> Not fully. With the expanding window the yearly slope turns positive in 2024–26, but rolling windows stay mostly negative.</li>
+  </ul>
+  <div class="note say"><b>How to say it</b>"Over horizons from 1 to 30 days, the average optimal power follows p* ≈ 0.95·h^−0.13. On individual days R² is about 0.06, because most of the variation is a common level that moves with market regimes. The horizon effect is significant, but it's a tendency, not a precise law."</div>
+</section>
+
+<section id="bug">
+  <div class="eyebrow">Project 1 · correction</div>
+  <h2>The √h bug in the forecast comparison</h2>
+  <p>In <code>src/models/adaptive_forecast.py</code> the forecast was the <i>daily</i> measure M_t(p), but the target was <i>h-day</i> volatility, with no √h scaling. Every forecast was far too small, and because M_t(p) grows with p, the largest power "won" simply by being less wrong.</p>
+  <figure>
+    <svg viewBox="0 0 760 220" role="img" aria-label="BTC at seven days: without scaling, p equals 2 has the lowest error; after scaling by root h, p equals 1 has the lowest error. The ranking flips.">
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+        <text x="0" y="16" font-weight="600">BTC, h = 7 days: mean absolute error (lower is better)</text>
+        <text x="0" y="48" opacity=".75">no scaling</text>
+        <text x="0" y="138" opacity=".75">× √h</text>
+        <!-- scale: 0.06 → 480px, x0 = 110 -->
+        <g>
+          <rect x="110" y="34" width="477" height="14" fill="currentColor" fill-opacity=".2"/><text x="592" y="45">p=0.5 · 0.0597</text>
+          <rect x="110" y="52" width="438" height="14" fill="currentColor" fill-opacity=".2"/><text x="553" y="63">p=1 · 0.0548</text>
+          <rect x="110" y="70" width="365" height="14" style="fill:var(--warn)"<text x="480" y="81" font-weight="600" style="fill:var(--warn)"p=2 · 0.0457 "wins"</text>
+        </g>
+        <g>
+          <rect x="110" y="124" width="299" height="14" fill="currentColor" fill-opacity=".2"/><text x="414" y="135">p=0.5 · 0.0374</text>
+          <rect x="110" y="142" width="265" height="14" style="fill:var(--good)"<text x="380" y="153" font-weight="600" style="fill:var(--good)"p=1 · 0.0331 lowest</text>
+          <rect x="110" y="160" width="301" height="14" fill="currentColor" fill-opacity=".2"/><text x="416" y="171">p=2 · 0.0376</text>
+        </g>
+        <text x="0" y="206" opacity=".7">Rescaling flips the ranking, and other losses flip it again.</text>
+      </g>
+    </svg>
+    <figcaption>Values from <code>reports/frankel_prep/forecast_rescaled_check.csv</code>. Bars share one scale.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Check (fixed p = 0.5, 1, 2)</th><th>Favours</th><th>Why it can mislead</th></tr></thead>
+    <tbody>
+      <tr><td>MAE after × √h</td><td>p = 1</td><td>h-day volatility is right-skewed; MAE rewards lower forecasts</td></tr>
+      <tr><td>QLIKE</td><td>p = 2</td><td>penalises under-prediction, so it rewards higher forecasts</td></tr>
+      <tr><td>Calibrated MAE (scale fitted on first half)</td><td>roughly tied</td><td>the fairest of the three</td></tr>
+    </tbody>
+  </table>
+  <div class="note key"><b>Conclusion</b>No fixed power clearly wins; the ranking depends on the loss. A calibrated walk-forward comparison with DM tests is still to do. The horizon law is unaffected, because p* is chosen on z-scores.</div>
+</section>
+
+<section id="network">
+  <div class="eyebrow">Project 2</div>
+  <h2>Network log-ARCH pilot (23 coins)</h2>
+  <p>Mattera &amp; Otto (2023): each coin's log squared return depends on its neighbours' values <i>on the same day</i> through a network matrix W.</p>
+  <div class="math">Y*_t = φ0 + ρ·W·Y*_t + Γ·Y*_{t−1} + u_t ,   Y*_t = (ln y²_{1t}, …, ln y²_{nt})
+forecast:  Ŷ*_{T+1} = (I − ρ̂W)^{−1} (φ̂0 + Γ̂·Y*_T)     needs |ρ| &lt; 1</div>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 760 250" role="img" aria-label="W Y star today is endogenous, so two-stage least squares replaces it with its prediction from instruments W Y star yesterday and W squared Y star yesterday; the second stage estimates rho, gamma and phi zero." style="min-width:600px">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+        <rect x="10" y="30" width="190" height="56" rx="8" fill="none" stroke="currentColor"/>
+        <text x="105" y="53" text-anchor="middle" font-weight="600">W·Y*_{t−1}</text><text x="105" y="72" text-anchor="middle" opacity=".7">instrument 1</text>
+        <rect x="10" y="150" width="190" height="56" rx="8" fill="none" stroke="currentColor"/>
+        <text x="105" y="173" text-anchor="middle" font-weight="600">W²·Y*_{t−1}</text><text x="105" y="192" text-anchor="middle" opacity=".7">instrument 2</text>
+        <rect x="270" y="90" width="200" height="56" rx="8" fill="none" stroke="currentColor"/>
+        <text x="370" y="113" text-anchor="middle" font-weight="600">stage 1: predict W·Y*_t</text><text x="370" y="132" text-anchor="middle" opacity=".7">from yesterday only</text>
+        <rect x="540" y="90" width="210" height="56" rx="8" style="fill:var(--accent-soft);stroke:var(--accent)"
+        <text x="645" y="113" text-anchor="middle" font-weight="600" style="fill:var(--accent)"stage 2: ρ̂, Γ̂, φ̂0</text><text x="645" y="132" text-anchor="middle" opacity=".8">SEs clustered by day</text>
+        <path d="M200 58 L268 108" stroke="currentColor" fill="none" marker-end="url(#ar2)"/>
+        <path d="M200 178 L268 128" stroke="currentColor" fill="none" marker-end="url(#ar2)"/>
+        <line x1="470" y1="118" x2="538" y2="118" stroke="currentColor" marker-end="url(#ar2)"/>
+        <text x="504" y="108" text-anchor="middle" font-size="11">fitted</text>
+        <rect x="270" y="196" width="200" height="44" rx="8" fill="none" stroke-dasharray="4 3" style="stroke:var(--bad)"
+        <text x="370" y="223" text-anchor="middle" style="fill:var(--bad)"raw W·Y*_t (endogenous)</text>
+        <path d="M470 218 L600 218 L600 150" stroke-dasharray="4 3" fill="none" style="stroke:var(--bad)"
+        <text x="608" y="190" font-size="11" style="fill:var(--bad)"OLS: biased ✕</text>
+      </g>
+    </svg></div>
+    <figcaption>Why 2SLS: today's neighbour values depend on coin i today, so they correlate with the error. Lagged network terms predict them without that problem. Weak instruments occurred in 21% of 250-day windows (mostly 2022); these were masked. The paper uses GMM; my 2SLS is a simplified version.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Model</th><th>ρ̂ (s.e.)</th><th>MAFE rel.</th><th>QLIKE rel.</th><th>DM better</th></tr></thead>
+    <tbody>
+      <tr><td>Independent log-ARCH</td><td>–</td><td>1.000</td><td>1.000</td><td>–</td></tr>
+      <tr><td>A1 Euclidean</td><td>0.766 (0.024)</td><td>0.995</td><td>0.983</td><td>12/23, worse 0</td></tr>
+      <tr><td>A2 Correlation</td><td>0.769 (0.024)</td><td>0.995</td><td>0.984</td><td>12/23, worse 0</td></tr>
+      <tr><td>B3 3-NN</td><td>0.758 (0.041)</td><td>0.999</td><td>0.996</td><td>1/23</td></tr>
+      <tr><td>B5 5-NN</td><td>0.774 (0.039)</td><td>0.998</td><td>0.993</td><td>3/23</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:14px;color:var(--muted)">Data: 16 Oct 2020 – 11 Oct 2026, 1,000-day rolling window, 1,187 forecast days. QLIKE uses smearing (Duan 1983) to convert ln y² forecasts to variance.</p>
+  <ul>
+    <li><b>Topology barely matters:</b> a uniform W forecasts as well as any data-driven one (MAFE 1.7855 vs 1.7856). Spillovers act like <b>one common market factor</b>.</li>
+    <li><b>No stronger spillovers in turbulence:</b> ρ̂ is 0.769 in calm periods and 0.760 in turbulent ones. Over time it tracks average correlation (Spearman 0.34), not vol-of-vol (0.04).</li>
+    <li><b>Local links after removing the market factor:</b> ρ̂_local = 0.42 (0.11). The links make economic sense but don't improve forecasts yet.</li>
+  </ul>
+  <div class="grid2">
+    <figure><img src="img/N3_accuracy.png" alt="Forecast accuracy relative to independent models" loading="lazy"><figcaption>Accuracy relative to independent models.</figcaption></figure>
+    <figure><img src="img/N6_rho_path.png" alt="Rolling estimate of rho over time" loading="lazy"><figcaption>Rolling ρ̂, mostly 0.73–0.83.</figcaption></figure>
+  </div>
+  <figure><img src="img/N8_local_spillovers.png" alt="Residual local spillover network after removing the market factor" loading="lazy"><figcaption>Local network after removing the first principal component: XLM–XRP (payments), AAVE–UNI (DeFi), BCH–LTC–ETC (older proof-of-work), ATOM–DOT (interoperability).</figcaption></figure>
+</section>
+
+<section id="bridge">
+  <div class="eyebrow">Connecting to Prof. Frankel</div>
+  <h2>The bridge: turbulence ↔ option surfaces</h2>
+  <p>His paper (Shenoy &amp; Frankel, <i>Computers &amp; Fluids</i> 2026) writes a turbulent velocity field as a sum of learnable Gaussians. Velocity is easy to fit, but <b>derivatives (vorticity, enstrophy) degrade</b>, and <b>anisotropic</b> Gaussians fix this best. The limit is geometric expressiveness, not parameter count.</p>
+  <table>
+    <thead><tr><th>Turbulence (his paper)</th><th>Option surface (my proposal)</th></tr></thead>
+    <tbody>
+      <tr><td>Velocity field u(x)</td><td>Total implied variance w(k, τ)</td></tr>
+      <tr><td>Space x</td><td>(log-moneyness k, log τ)</td></tr>
+      <tr><td>Vorticity, enstrophy</td><td>Density, g(k), local volatility, Greeks</td></tr>
+      <tr><td>Navier–Stokes residual (PINN)</td><td>No-arbitrage: g(k) ≥ 0, ∂τ w ≥ 0</td></tr>
+      <tr><td>Elongated vortex tubes</td><td>Steep, skewed short-dated smiles</td></tr>
+      <tr><td>Smooth → turbulent (Taylor–Green)</td><td>Calm market → crash (e.g. FTX, Nov 2022)</td></tr>
+      <tr><td>Lagrangian particle tracking</td><td>Tracking each Gaussian day to day</td></tr>
+    </tbody>
+  </table>
+  <div class="note warn"><b>Analogy, not identity</b>The markets–turbulence analogy is old (Ghashghaie et al., <i>Nature</i> 1996) and was criticised (Mantegna &amp; Stanley, 1996): returns are nearly uncorrelated in time, and there is no conserved energy cascade. Say this before he does.</div>
+  <p><b>Link to my own work:</b> p*(h) shows that volatility structure breaks down when vol-of-vol spikes. Research question 3 asks the same of the surface. The network result suggests BTC and ETH surfaces will move together.</p>
+</section>
+
+<section id="proposal">
+  <div class="eyebrow">The proposal</div>
+  <h2>Learnable Gaussian representations of crypto IV surfaces</h2>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Sketch of the representation: Gaussian bumps on the plane of log-moneyness and log maturity. Round isotropic bumps cannot follow a steep short-dated skew; stretched, rotated anisotropic bumps align with it.">
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+        <g transform="translate(0 0)">
+          <text x="150" y="18" text-anchor="middle" font-weight="600">isotropic: Σ = s²·I</text>
+          <rect x="20" y="30" width="260" height="220" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+          <path d="M40 60 C 120 110, 200 170, 270 235" stroke-width="2" fill="none" stroke-dasharray="5 4" style="stroke:var(--warn)"
+          <g fill-opacity=".22" style="fill:var(--accent);stroke:var(--accent)"
+            <circle cx="70" cy="80" r="22"/><circle cx="120" cy="112" r="22"/><circle cx="168" cy="146" r="22"/><circle cx="214" cy="186" r="22"/><circle cx="252" cy="222" r="18"/>
+          </g>
+          <text x="150" y="270" text-anchor="middle" opacity=".75">log-moneyness k →</text>
+        </g>
+        <g transform="translate(340 0)">
+          <text x="150" y="18" text-anchor="middle" font-weight="600">anisotropic: Σ = L·Lᵀ</text>
+          <rect x="20" y="30" width="260" height="220" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+          <path d="M40 60 C 120 110, 200 170, 270 235" stroke-width="2" fill="none" stroke-dasharray="5 4" style="stroke:var(--warn)"
+          <g fill-opacity=".22" style="fill:var(--accent);stroke:var(--accent)"
+            <ellipse cx="96" cy="96" rx="64" ry="12" transform="rotate(34 96 96)"/>
+            <ellipse cx="210" cy="184" rx="68" ry="13" transform="rotate(42 210 184)"/>
+          </g>
+          <text x="150" y="270" text-anchor="middle" opacity=".75">log-moneyness k →</text>
+        </g>
+        <text x="10" y="140" transform="rotate(-90 10 140)" text-anchor="middle" opacity=".75">log τ</text>
+        <text x="320" y="292" text-anchor="middle" opacity=".75">dashed = ridge of a steep short-dated skew</text>
+      </g>
+    </svg>
+    <figcaption>The core hypothesis in one picture: stretched, rotated Gaussians follow skew ridges with fewer components, so derivative quantities (density, local volatility) should come out cleaner, just as enstrophy did in his flows.</figcaption>
+  </figure>
+  <div class="math">w(k,τ) = w0(k,τ) + Σ_i a_i · exp( −½ (x−μ_i)ᵀ Σ_i^{−1} (x−μ_i) ),   x = (k, log τ),   w0 = SSVI baseline
+
+Loss = Σ_quotes ω_j (σ_model − σ_mkt)²            fit, vega/spread weighted
+     + λ1 Σ_colloc [−g(k)]₊²                      butterfly (Durrleman)
+     + λ2 Σ_colloc [−∂τ w]₊²                      calendar
+     + λ3 · roughness(σ_loc)                      smooth local vol
+
+g(k) = (1 − k·w′/(2w))² − (w′²/4)(1/w + 1/4) + w″/2      σ_loc² = ∂τ w / g</div>
+  <div class="grid2">
+    <div class="card"><h3>Four research questions</h3><ul>
+      <li><b>RQ1:</b> compression versus derivative fidelity, comparing isotropic, anisotropic and multi-resolution Gaussians.</li>
+      <li><b>RQ2:</b> arbitrage-free fitting, against SSVI and neural smoothers.</li>
+      <li><b>RQ3:</b> the number of Gaussians needed as a market-stress indicator.</li>
+      <li><b>RQ4:</b> Lagrangian tracking and forecasting of the Gaussians.</li>
+    </ul></div>
+    <div class="card"><h3>First week, if asked</h3><ul>
+      <li>Pull Deribit BTC option chains hourly (public API).</li>
+      <li>Fit an SSVI baseline for each snapshot.</li>
+      <li>Fit N = 5, 10, 20, 40 Gaussians, isotropic versus anisotropic.</li>
+      <li>Plot fit error and the count of g(k) &lt; 0 points against N. That single figure tests the hypothesis.</li>
+    </ul></div>
+  </div>
+  <p><b>Five-month plan:</b> month 1 data and baselines; months 2–3 Gaussian surfaces and compression study; month 4 stress-complexity and tracking; month 5 forecasting, paper and code.</p>
+</section>
+
+<section id="say">
+  <div class="eyebrow">Before any meeting</div>
+  <h2>Say / don't say</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="color:var(--good)">Say</h3><ul>
+      <li>"For BTC, the optimal power falls with horizon: p* ≈ 0.95·h^−0.13."</li>
+      <li>"On daily values R² is about 0.06; most variation is a regime-driven level."</li>
+      <li>"My forecast evaluation had a scaling error; it's being redone. The horizon law is unaffected."</li>
+      <li>"Crypto spillovers are mostly one market factor."</li>
+      <li>"The Gaussian surface is a proposal; I can build a prototype quickly."</li>
+    </ul></div>
+    <div class="card"><h3 style="color:var(--bad)">Don't say</h3><ul>
+      <li>"R² = 0.91" as if it were a strong fit (it is across only 5 averages).</li>
+      <li>"Fixed p = 2 beats adaptive at long horizons" (that was the bug).</li>
+      <li>"BTC, ETH and SOL all follow the law."</li>
+      <li>Sharpe 1.42 (no source in the repo; leave it out).</li>
+      <li>GPA, or anything political.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="eyebrow">What I have in mind</div>
+  <h2>Roadmap</h2>
+  <table class="road">
+    <thead><tr><th>Status</th><th>Item</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip now">Next</span></td><td>Frankel call</td><td>Sun 18 Oct, 10:00 Israel = 12:30 IST. Join early; confirm Zoom host and link first.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Deribit prototype figure</td><td>Isotropic vs anisotropic fit error and arbitrage violations against N.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Proposal v2</td><td>Revise after Frankel's feedback.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Calibrated forecast redo</td><td>Walk-forward, √h-scaled, calibrated, several losses, DM tests.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Fix the Otto findings PDF</td><td>Remove the "p = 2 wins at h ≥ 3" claim before November.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Otto discussion</td><td>Early November, about collaborating on the network work.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Outreach follow-ups</td><td>132 remaining quant contacts; Basso; follow-ups to Gao, Wright, Kanniainen.</td></tr>
+      <tr><td><span class="chip todo">To do</span></td><td>Other applications</td><td>OIST application, Picek proposal, Naseem meeting.</td></tr>
+      <tr><td><span class="chip done">Done</span></td><td>All-points refit of the law</td><td>0.946·h^−0.126, R² 0.064, CI for b [−0.29, −0.04].</td></tr>
+      <tr><td><span class="chip done">Done</span></td><td>Frankel outline, study guide, cheat sheet</td><td>In Downloads and <code>reports/frankel_prep</code>.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:14px;color:var(--muted);margin-top:18px">Sources: <code>results/btc_horizon_law_all_points.json</code>, <code>results/btc_horizon_power_law_by_horizon.csv</code>, <code>reports/frankel_prep/</code>, <code>experiments/network_logarch/</code>.</p>
+</section>
+</main>
+</div>

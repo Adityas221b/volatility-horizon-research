@@ -1,0 +1,239 @@
+{
+  "formula": "p(h) = 0.960*h**(-0.136)",
+  "dataset": {
+    "asset": "BTC-USD",
+    "window_type": "expanding",
+    "date_start": "2016-02-04",
+    "date_end": "2026-08-14",
+    "observations": 19225
+  },
+  "overall": {
+    "N": 19225,
+    "MAE": 0.3232004798551176,
+    "RMSE": 0.44622326203776136,
+    "ME_Bias_actual_minus_pred": 0.0012284775294953468,
+    "MaxAE": 2.173233744826433,
+    "max_overprediction": 0.86,
+    "max_underprediction": 2.173233744826433,
+    "R2": 0.06386704261035525,
+    "Pearson_correlation": 0.2532497457314834
+  },
+  "error_distribution": {
+    "error": {
+      "min": -0.86,
+      "p25": -0.30448112206261907,
+      "median": -0.004481122062619081,
+      "p75": 0.2295014852145416,
+      "max": 2.173233744826433
+    },
+    "absolute_error": {
+      "min": 0.004481122062619081,
+      "p25": 0.12049851478545837,
+      "median": 0.27323374482643303,
+      "p75": 0.45999999999999996,
+      "max": 2.173233744826433
+    },
+    "within_threshold_pct": {
+      "0.05": 9.841352405721716,
+      "0.1": 21.825747724317296,
+      "0.2": 40.416124837451235,
+      "0.3": 55.88556566970091,
+      "0.5": 77.59167750325098
+    }
+  },
+  "per_horizon": [
+    {
+      "Horizon": 1,
+      "Pred p": 0.96,
+      "Actual Mean": 0.9120286085825747,
+      "Actual Std": 0.5833798007278423,
+      "N": 3845,
+      "MAE": 0.42528738621586476,
+      "RMSE": 0.5852732126281076,
+      "ME_Bias_actual_minus_pred": -0.04797139141742524,
+      "MaxAE": 2.04,
+      "max_overprediction": 0.86,
+      "max_underprediction": 2.04,
+      "R2": -0.00676355179859689,
+      "Pearson_correlation": NaN
+    },
+    {
+      "Horizon": 3,
+      "Pred p": 0.826766255173567,
+      "Actual Mean": 0.8645253576072821,
+      "Actual Std": 0.5245337007476144,
+      "N": 3845,
+      "MAE": 0.329546019581419,
+      "RMSE": 0.5258229705069315,
+      "ME_Bias_actual_minus_pred": 0.03775910243371513,
+      "MaxAE": 2.173233744826433,
+      "max_overprediction": 0.7267662551735671,
+      "max_underprediction": 2.173233744826433,
+      "R2": -0.005183337607228333,
+      "Pearson_correlation": NaN
+    },
+    {
+      "Horizon": 7,
+      "Pred p": 0.7367801208510348,
+      "Actual Mean": 0.7594278283485046,
+      "Actual Std": 0.39591952969164135,
+      "N": 3845,
+      "MAE": 0.29559994586172267,
+      "RMSE": 0.3965153525710665,
+      "ME_Bias_actual_minus_pred": 0.022647707497469714,
+      "MaxAE": 1.8632198791489651,
+      "max_overprediction": 0.6367801208510349,
+      "max_underprediction": 1.8632198791489651,
+      "R2": -0.0032730120935449136,
+      "Pearson_correlation": NaN
+    },
+    {
+      "Horizon": 14,
+      "Pred p": 0.6704985147854584,
+      "Actual Mean": 0.7005981794538362,
+      "Actual Std": 0.34709798244005746,
+      "N": 3845,
+      "MAE": 0.30466705495359836,
+      "RMSE": 0.3483556599290915,
+      "ME_Bias_actual_minus_pred": 0.030099664668377737,
+      "MaxAE": 0.8295014852145416,
+      "max_overprediction": 0.5704985147854584,
+      "max_underprediction": 0.8295014852145416,
+      "R2": -0.007521978731829693,
+      "Pearson_correlation": NaN
+    },
+    {
+      "Horizon": 30,
+      "Pred p": 0.6044811220626191,
+      "Actual Mean": 0.5680884265279584,
+      "Actual Std": 0.31091170771376764,
+      "N": 3845,
+      "MAE": 0.26090199266298325,
+      "RMSE": 0.31299421329499655,
+      "ME_Bias_actual_minus_pred": -0.03639269553466064,
+      "MaxAE": 0.5455188779373809,
+      "max_overprediction": 0.5044811220626191,
+      "max_underprediction": 0.5455188779373809,
+      "R2": -0.013704628300032384,
+      "Pearson_correlation": NaN
+    }
+  ],
+  "regime_check": [
+    {
+      "Horizon": 1,
+      "Regime": "HIGH",
+      "Reported actual p*": 1.081,
+      "Formula p": 0.96,
+      "Error actual_minus_formula": 0.121,
+      "Abs error": 0.121
+    },
+    {
+      "Horizon": 1,
+      "Regime": "LOW",
+      "Reported actual p*": 0.868,
+      "Formula p": 0.96,
+      "Error actual_minus_formula": -0.09199999999999997,
+      "Abs error": 0.09199999999999997
+    },
+    {
+      "Horizon": 1,
+      "Regime": "NORMAL",
+      "Reported actual p*": 0.718,
+      "Formula p": 0.96,
+      "Error actual_minus_formula": -0.242,
+      "Abs error": 0.242
+    },
+    {
+      "Horizon": 7,
+      "Regime": "HIGH",
+      "Reported actual p*": 0.747,
+      "Formula p": 0.7367801208510348,
+      "Error actual_minus_formula": 0.01021987914896516,
+      "Abs error": 0.01021987914896516
+    },
+    {
+      "Horizon": 7,
+      "Regime": "LOW",
+      "Reported actual p*": 0.817,
+      "Formula p": 0.7367801208510348,
+      "Error actual_minus_formula": 0.08021987914896511,
+      "Abs error": 0.08021987914896511
+    },
+    {
+      "Horizon": 7,
+      "Regime": "NORMAL",
+      "Reported actual p*": 0.647,
+      "Formula p": 0.7367801208510348,
+      "Error actual_minus_formula": -0.08978012085103482,
+      "Abs error": 0.08978012085103482
+    },
+    {
+      "Horizon": 30,
+      "Regime": "HIGH",
+      "Reported actual p*": 0.519,
+      "Formula p": 0.6044811220626191,
+      "Error actual_minus_formula": -0.08548112206261904,
+      "Abs error": 0.08548112206261904
+    },
+    {
+      "Horizon": 30,
+      "Regime": "LOW",
+      "Reported actual p*": 0.65,
+      "Formula p": 0.6044811220626191,
+      "Error actual_minus_formula": 0.045518877937380964,
+      "Abs error": 0.045518877937380964
+    },
+    {
+      "Horizon": 30,
+      "Regime": "NORMAL",
+      "Reported actual p*": 0.464,
+      "Formula p": 0.6044811220626191,
+      "Error actual_minus_formula": -0.14048112206261903,
+      "Abs error": 0.14048112206261903
+    }
+  ],
+  "forecast_overall": [
+    {
+      "method": "fixed_p0.5",
+      "N": 19225.0,
+      "MAE": 0.07160450265682405,
+      "RMSE": 0.1018079789969573,
+      "QLIKE": 319.80732807624196
+    },
+    {
+      "method": "fixed_p1.0",
+      "N": 19225.0,
+      "MAE": 0.06819564939745652,
+      "RMSE": 0.09825150175894974,
+      "QLIKE": 184.34996444684606
+    },
+    {
+      "method": "fixed_p2.0",
+      "N": 19225.0,
+      "MAE": 0.06237025471995582,
+      "RMSE": 0.09139452296654786,
+      "QLIKE": 81.51527656523184
+    },
+    {
+      "method": "horizon_power",
+      "N": 19225.0,
+      "MAE": 0.07036600765239434,
+      "RMSE": 0.10062063857707786,
+      "QLIKE": 258.2853441787114
+    },
+    {
+      "method": "oracle_walkforward_pstar",
+      "N": 19225.0,
+      "MAE": 0.0706478997566924,
+      "RMSE": 0.10119929982794981,
+      "QLIKE": 316.6570000913189
+    },
+    {
+      "method": "previous_equation_pstar",
+      "N": 19225.0,
+      "MAE": 0.07151311265357767,
+      "RMSE": 0.10171588584835428,
+      "QLIKE": 314.77570229702616
+    }
+  ]
+}

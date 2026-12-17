@@ -1,0 +1,76 @@
+{
+ "n": 23,
+ "T": 2187,
+ "start": "2020-10-16",
+ "end": "2026-10-11",
+ "M": 1000,
+ "coins": [
+  "AAVE",
+  "ADA",
+  "ALGO",
+  "ATOM",
+  "AVAX",
+  "BCH",
+  "BNB",
+  "BTC",
+  "DOGE",
+  "DOT",
+  "ETC",
+  "ETH",
+  "FIL",
+  "HBAR",
+  "LINK",
+  "LTC",
+  "NEAR",
+  "SOL",
+  "TRX",
+  "UNI",
+  "XLM",
+  "XMR",
+  "XRP"
+ ],
+ "full_sample": {
+  "A1 Euclidean (inv. dist.)": {
+   "rho": 0.7664938105333476,
+   "se": 0.02393401197764273,
+   "gamma_mean": 0.06530959817871339
+  },
+  "A2 Correlation (inv. dist.)": {
+   "rho": 0.7690928062511375,
+   "se": 0.023960125798799695,
+   "gamma_mean": 0.0654140193526046
+  },
+  "B3 Correlation 3-NN": {
+   "rho": 0.7580119706206006,
+   "se": 0.04075207299373691,
+   "gamma_mean": 0.06561354618031415
+  },
+  "B5 Correlation 5-NN": {
+   "rho": 0.7739590520228603,
+   "se": 0.03880303201656762,
+   "gamma_mean": 0.06581836519966769
+  }
+ },
+ "regime_full": {
+  "rho_calm": 0.768795236566632,
+  "se_calm": 0.025377258852015798,
+  "rho_turbulent": 0.7604481499083136,
+  "se_turbulent": 0.026602216416926686,
+  "diff": -0.008347086658318403,
+  "z": -3.5014132927037838,
+  "p_one_sided": 0.9997686012312514,
+  "share_turbulent": 0.3299161230195713
+ },
+ "by_regime": {
+  "best": "A2 Correlation (inv. dist.)",
+  "gain_calm": 0.00506794444856562,
+  "gain_turbulent": 0.006804748821939266,
+  "n_calm": 937,
+  "n_turb": 250
+ },
+ "rho_path_corr": {
+  "rho_vs_vov": -0.1292130734165003,
+  "rho_vs_avgcorr": 0.06677086678183737,
+  "rho_vs_indexvol": -0.3131079923666019
+ }
+}

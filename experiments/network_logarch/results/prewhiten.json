@@ -1,0 +1,98 @@
+{
+ "raw": {
+  "pc1_share": 0.6064590561541189,
+  "rho_uniform": 0.7667296629540488,
+  "se_uniform": 0.02378460489690064,
+  "rho1": 0.3630394031533797,
+  "se1": 0.10516718379563515,
+  "rho2": 0.416273869230281,
+  "se2": 0.11040512965596605,
+  "MAFE": {
+   "indep": 1.795384862658056,
+   "uniform": 1.7855108937633026,
+   "uniform+local": 1.7861165431714936
+  },
+  "uniform_vs_indep_pct": -0.5499639158222047,
+  "local_vs_uniform_pct": 0.03392023035571068,
+  "dm_uniform_vs_indep": {
+   "better": 6,
+   "worse": 0
+  },
+  "dm_local_vs_uniform": {
+   "better": 0,
+   "worse": 2
+  }
+ },
+ "ar1": {
+  "pc1_share": 0.6051926824899736,
+  "rho_uniform": 0.7873154606663775,
+  "se_uniform": 0.02335044901532444,
+  "rho1": 0.2731595402201492,
+  "se1": 0.09977194267079735,
+  "rho2": 0.5268908790785645,
+  "se2": 0.107149731644581,
+  "MAFE": {
+   "indep": 1.7995474081174776,
+   "uniform": 1.790344137232228,
+   "uniform+local": 1.7911350633448468
+  },
+  "uniform_vs_indep_pct": -0.5114214187264543,
+  "local_vs_uniform_pct": 0.04417732301689181,
+  "dm_uniform_vs_indep": {
+   "better": 5,
+   "worse": 0
+  },
+  "dm_local_vs_uniform": {
+   "better": 0,
+   "worse": 1
+  }
+ },
+ "var1": {
+  "pc1_share": 0.6057246438646733,
+  "rho_uniform": 0.8127180672223631,
+  "se_uniform": 0.021917309217369604,
+  "rho1": 0.3698418689564278,
+  "se1": 0.13396287263266746,
+  "rho2": 0.4594804949047102,
+  "se2": 0.14353615060387,
+  "MAFE": {
+   "indep": 1.7998962096480988,
+   "uniform": 1.7855616804509589,
+   "uniform+local": 1.7854660367671862
+  },
+  "uniform_vs_indep_pct": -0.7964086551380922,
+  "local_vs_uniform_pct": -0.005356504052467237,
+  "dm_uniform_vs_indep": {
+   "better": 10,
+   "worse": 0
+  },
+  "dm_local_vs_uniform": {
+   "better": 1,
+   "worse": 0
+  }
+ },
+ "pc1": {
+  "pc1_share": 0.10010514029533461,
+  "rho_uniform": 0.8284014706814276,
+  "se_uniform": 0.009039321421025391,
+  "rho1": 0.6106186717306628,
+  "se1": 0.07868892379055098,
+  "rho2": 0.2227890316162302,
+  "se2": 0.08141773559409797,
+  "MAFE": {
+   "indep": 1.8263007426091904,
+   "uniform": 1.8082618554528067,
+   "uniform+local": 1.808530467608358
+  },
+  "uniform_vs_indep_pct": -0.9877281838374552,
+  "local_vs_uniform_pct": 0.01485471557900464,
+  "dm_uniform_vs_indep": {
+   "better": 10,
+   "worse": 0
+  },
+  "dm_local_vs_uniform": {
+   "better": 1,
+   "worse": 0
+  }
+ }
+}

@@ -1,0 +1,31 @@
+horizon,series,test,error,statistic,p_value
+1,p_star,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+1,p_star,KPSS,,1.6027861843204922,0.01
+1,error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+1,error,KPSS,,1.6027861843204905,0.01
+1,abs_error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+1,abs_error,KPSS,,0.6383337909076626,0.01915147355384885
+3,p_star,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+3,p_star,KPSS,,0.687201702059272,0.014708936176429816
+3,error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+3,error,KPSS,,0.6872017020592719,0.014708936176429826
+3,abs_error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+3,abs_error,KPSS,,1.881332823715138,0.01
+7,p_star,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+7,p_star,KPSS,,2.0675491071871983,0.01
+7,error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+7,error,KPSS,,2.0675491071871983,0.01
+7,abs_error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+7,abs_error,KPSS,,4.080247154192688,0.01
+14,p_star,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+14,p_star,KPSS,,5.505791002143204,0.01
+14,error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+14,error,KPSS,,5.505791002143204,0.01
+14,abs_error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+14,abs_error,KPSS,,2.0138475814291925,0.01
+30,p_star,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+30,p_star,KPSS,,6.633415251226101,0.01
+30,error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+30,error,KPSS,,6.633415251226101,0.01
+30,abs_error,ADF,adfuller() got an unexpected keyword argument 'nlags',,
+30,abs_error,KPSS,,2.2411602567566766,0.01

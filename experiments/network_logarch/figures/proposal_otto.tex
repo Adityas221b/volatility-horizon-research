@@ -1,0 +1,65 @@
+\documentclass[10.5pt]{article}
+\usepackage[a4paper,left=0.85in,right=0.85in,top=0.65in,bottom=0.65in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1.5pt, parsep=0pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=1.5pt, parsep=0pt, topsep=2pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\vspace{-0.6em}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Common Factor or Contagion?}\\[3pt]
+{\large Separating Market-Wide and Local Volatility Spillovers in Cryptocurrency Networks}\\[5pt]
+Research proposal for a visiting internship with Dr Philipp Otto, University of Glasgow\\[2pt]
+Aditya Singh, BITS Pilani (India) \quad $|$ \quad \href{mailto:spirokinetics@gmail.com}{spirokinetics@gmail.com} \quad $|$ \quad Proposed period: January--May 2027
+\end{center}
+
+\section{Motivation}
+In a pilot application of the network log-ARCH model (Mattera and Otto, 2023) to 23 cryptocurrencies, network spillovers improved one-step volatility forecasts over independent log-ARCH models, but in a revealing way: a \emph{uniform} network, in which every coin is equally linked, forecast as well as any data-driven network, and sparse nearest-neighbour networks lost most of the gain. This suggests that in crypto the instantaneous spillover mostly reflects one common market-wide volatility factor. The open question is whether any genuine coin-to-coin spillover remains once that factor is accounted for, and whether it is economically structured (for example within DeFi or payment networks) or just noise.
+
+\section{Research question and hypotheses}
+\textbf{Main question.} Once the common market-wide volatility factor is removed, do local volatility spillovers between cryptocurrencies remain, and can they be used to improve forecasts?
+\begin{itemize}
+  \item \textbf{H1:} local spillovers exist and follow economic groupings (payments, DeFi, proof-of-work forks, layer-1 ecosystems).
+  \item \textbf{H2:} they are hard to separate from the common factor and vary over time, which is why they are hard to exploit out of sample.
+  \item \textbf{H3:} with better identification and time-varying weights, local spillovers add forecasting value, especially at multi-step horizons and around ecosystem-specific events.
+\end{itemize}
+
+\section{Model}
+An extension of the network log-ARCH model with two instantaneous network terms, with $Y^*_t=\ln y_t^2$:
+\[
+Y^*_t=\phi_0+\rho_1\,U\,Y^*_t+\rho_2\,L\,Y^*_t+\Gamma\,Y^*_{t-1}+u_t,
+\]
+where $U$ is the uniform network (the common factor) and $L$ is a sparse network built from the correlations that remain after removing the market factor (the first principal component of returns). $\rho_2=0$ means that everything is common-factor co-movement. The endogenous network terms are instrumented by higher-order network lags ($UY^*_{t-1}$, $LY^*_{t-1}$, $L^2Y^*_{t-1}$, $ULY^*_{t-1}$), following the GMM approach of Otto et al.\ (2022).
+
+\section{Preliminary evidence (23 coins, October 2020 -- October 2026)}
+\begin{itemize}
+  \item With the uniform network only, $\hat\rho=0.767$ (s.e.\ 0.024). Adding the local network splits this into $\hat\rho_1=0.36$ (0.11) for the common factor and $\hat\rho_2=0.42$ (0.11) for local links: local spillovers are statistically significant in-sample.
+  \item The strongest residual links are economically meaningful: XLM--XRP (payments), AAVE--UNI (DeFi), BTC--ETH, BCH--ETC and BCH--LTC (older proof-of-work coins), ATOM--DOT (interoperability).
+  \item Out of sample (rolling 1000-day window, 1187 one-step forecasts per coin), the local term does not yet improve on the uniform network (MAFE 1.7861 vs 1.7855; significantly worse for 2 coins, better for none). Both network models beat independent log-ARCH(1) (MAFE 1.7954).
+\end{itemize}
+So local structure appears to be real but hard to exploit, which motivates the methodological work below. (The full-sample local network was built on the whole sample, so it is descriptive; the forecasting exercise used a network from the first window only.)
+
+\section{Work plan (January--May 2027)}
+\begin{enumerate}
+  \item \textbf{Estimation and identification} (Jan): the full GMM estimator with orthonormal transformation; weak-instrument diagnostics, since $U$ and $L$ terms are partly collinear; simulation study of how well $\rho_1$ and $\rho_2$ are separately identified.
+  \item \textbf{Constructing the local network} (Feb): residual correlations, sector and ecosystem classifications, on-chain links (shared DeFi protocols, bridges), and penalised or learned weight matrices; time-varying networks.
+  \item \textbf{Forecasting} (Mar--Apr): one- to 30-step-ahead forecasts for 30--50 coins; Diebold--Mariano and model-confidence-set comparisons; HAR-type lags of $\ln y^2$ to strengthen both the temporal part and the instruments; event studies (e.g.\ FTX, ETF approvals, DeFi exploits) to see when local spillovers matter.
+  \item \textbf{Transformation} (Apr): connecting to my earlier finding that the best power transform of returns depends on the forecast horizon, test whether a Box--Cox network ARCH (log-ARCH as the $\lambda\to0$ case) improves multi-step forecasts.
+  \item \textbf{Write-up} (May): a working paper.
+\end{enumerate}
+
+\section{Expected contribution}
+A clean decomposition of crypto volatility spillovers into a common factor and local contagion; evidence on which economic links carry local spillovers; and practical guidance on when network volatility models add value in a highly integrated market. Either outcome is informative: if $\rho_2$ vanishes under robust estimation, crypto volatility is essentially one-factor; if it survives and forecasts better with better networks, local contagion channels can be identified and monitored.
+
+\vspace{3pt}
+{\small\textbf{References.} Mattera, R.\ and Otto, P.\ (2023). Network log-ARCH models for forecasting stock market volatility. arXiv:2303.11064. \; Otto, P., Do\u{g}an, O.\ and Ta\c{s}p\i nar, S.\ (2022). Dynamic spatiotemporal ARCH models. \; Lee, L.-F.\ and Yu, J.\ (2014). Efficient GMM estimation of spatial dynamic panel data models with fixed effects.}
+\end{document}

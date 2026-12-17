@@ -1,0 +1,45 @@
+# Secrets and credentials
+godark-api-key-*.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Personal / local tooling
+.claude/
+claude-pro.cmd
+diag_claude.ps1
+fix_claude_login.ps1
+CLAUDE.md
+Screenshot*.png
+work/
+
+# Third-party vendored SDK
+gdx-sdk/
+gdx-examples/
+
+# Live trading run logs and state
+scripts/regime_trader/bold_live.log
+scripts/regime_trader/bold_state.json
+scripts/regime_trader/basis_log.csv
+*.bak
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+.matplotlib/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

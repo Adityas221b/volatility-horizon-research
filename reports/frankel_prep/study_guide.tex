@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=0.9in,right=0.9in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../otto_summary/}{../../experiments/network_logarch/figures/}}
+\setlist[itemize]{leftmargin=1.3em, itemsep=2pt, parsep=0pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, parsep=0pt, topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newtcolorbox{key}{colback=blue!4,colframe=blue!45!black,boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Key idea}
+\newtcolorbox{say}{colback=green!4,colframe=green!40!black,boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=How to say it in the meeting}
+\newtcolorbox{warn}{colback=red!4,colframe=red!50!black,boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Be careful}
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Study Guide for the Meeting with Prof.\ Steven Frankel}\\[6pt]
+{\large Your research, the theory behind it, his research, and how they connect}\\[4pt]
+Aditya Singh \quad|\quad October 2026
+\end{center}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section*{How to use this guide}
+\addcontentsline{toc}{section}{How to use this guide}
+\begin{itemize}
+  \item \textbf{Tonight (2--3 hours):} Part 1 (basics) quickly, Parts 2--3 (your own projects) carefully, Part 5 (his paper) carefully, Part 6 (the bridge) twice.
+  \item \textbf{Tomorrow morning (30 minutes):} the separate \emph{Call Cheat Sheet}, practise the 2-minute pitch aloud three times, and read Part 7 (questions and answers).
+  \item Part 4 (options) is the finance you need for the proposal. You do not need to derive Black--Scholes; you need to understand what each object \emph{is} and why its derivatives matter.
+\end{itemize}
+
+%======================================================================
+\section{Basics you must be comfortable with}
+
+\subsection{Prices and log returns}
+If $P_t$ is the closing price on day $t$, the \textbf{log return} is
+\[
+r_t=\log\frac{P_t}{P_{t-1}}.
+\]
+Why logs: (i) log returns add over time, so the return over $h$ days is $r_{t+1}+\dots+r_{t+h}$; (ii) for small moves, $r_t\approx$ the percentage change; (iii) they are symmetric (a $+10\%$ and a $-10\%$ log move cancel exactly).
+
+\subsection{Volatility, and why there are many ways to measure it}
+\textbf{Volatility} is the typical size of returns. The textbook measure is the standard deviation
+\[
+\hat\sigma=\Big(\tfrac1n\textstyle\sum_{i}(r_i-\bar r)^2\Big)^{1/2}.
+\]
+Squaring makes large moves count a lot. A more robust alternative is the \textbf{mean absolute deviation} $\tfrac1n\sum|r_i-\bar r|$. Both are special cases of the \textbf{power mean} of absolute deviations:
+\[
+M(p)=\Big(\tfrac1n\textstyle\sum_i |r_i-\bar r|^p\Big)^{1/p}.
+\]
+$p=2$ gives the standard deviation, $p=1$ the mean absolute deviation. Two facts you should know:
+\begin{itemize}
+  \item \textbf{Low $p$ is robust, high $p$ is jump-sensitive.} As $p$ grows, the largest $|r_i|$ dominates (as $p\to\infty$, $M(p)\to\max_i|r_i-\bar r|$). As $p\to0$, $M(p)$ tends to the geometric mean of the $|r_i-\bar r|$.
+  \item \textbf{Power-mean inequality:} for the same data, $M(p)$ is non-decreasing in $p$. So $M(2)\ge M(1)\ge M(0.5)$, always. (This matters for a mistake explained in Section~\ref{sec:bug}.)
+\end{itemize}
+
+\subsection{Stylised facts of financial returns}
+\begin{itemize}
+  \item \textbf{Heavy tails:} extreme returns are far more common than a normal distribution predicts (high \emph{kurtosis}).
+  \item \textbf{Volatility clustering:} large moves follow large moves; calm follows calm. Squared or absolute returns are autocorrelated even when returns are not.
+  \item \textbf{Leverage/asymmetry:} volatility tends to rise more after falls than after rises.
+  \item \textbf{Volatility of volatility:} volatility itself fluctuates; ``vol-of-vol'' is the standard deviation of a rolling volatility series.
+\end{itemize}
+Crypto has all of these, more strongly than equities, and trades 24/7.
+
+\subsection{Realised volatility and the square-root-of-time rule}
+The \textbf{realised volatility} over the next $h$ days is
+\[
+RV_{t,h}=\Big(\textstyle\sum_{j=0}^{h-1}r_{t+j}^2\Big)^{1/2}.
+\]
+If daily returns were independent with daily volatility $\sigma$, then $\E[RV_{t,h}^2]=h\sigma^2$, so $RV_{t,h}$ is on the scale $\sigma\sqrt h$. This is the \textbf{square-root-of-time rule}: a daily volatility must be multiplied by $\sqrt h$ to be compared with $h$-day volatility.
+
+\subsection{Comparing forecasts}
+\begin{itemize}
+  \item \textbf{MAE} $=\frac1T\sum|f_t-y_t|$; \textbf{RMSE} $=(\frac1T\sum(f_t-y_t)^2)^{1/2}$. In the network study, \textbf{MAFE/RMSFE} are the same on the forecast of $\ln y^2$.
+  \item \textbf{QLIKE} for a variance forecast $h_t$ of $y_t^2$: $\;y_t^2/h_t-\ln(y_t^2/h_t)-1$. It is zero for a perfect forecast and is \emph{robust} for comparing volatility forecasts when the true variance is measured with noise (Patton, 2011). It punishes under-prediction more than over-prediction.
+  \item \textbf{z-score:} $z(x)=(x-\bar x)/s_x$. Z-scoring two series removes their level and scale, so comparing z-scores compares \emph{shape and timing}.
+  \item \textbf{Diebold--Mariano (DM) test:} to ask whether forecast A is significantly better than B, take the loss difference $d_t=L(e^A_t)-L(e^B_t)$ and compute $DM=\bar d/\widehat{se}(\bar d)$, where the standard error accounts for autocorrelation in $d_t$. $|DM|>1.96$ means significant at 5\%. Negative = A has lower loss.
+\end{itemize}
+
+\subsection{Walk-forward (out-of-sample) evaluation}
+\begin{itemize}
+  \item \textbf{Look-ahead bias:} using information that would not have been available at the time. The cardinal sin of forecasting research.
+  \item \textbf{Walk-forward:} at each date $t$, fit only on data before $t$, forecast $t$, move forward one step, repeat. \textbf{Expanding window}: all past data. \textbf{Rolling window}: only the last $W$ days.
+  \item \textbf{Purging:} if the target at time $s$ uses returns up to $s+h-1$, training targets near $t$ can overlap the forecast period. A gap of $h$ days (``purge'') removes the overlap.
+\end{itemize}
+
+\subsection{ARCH, GARCH and log-ARCH}
+\textbf{ARCH} (Engle, 1982) models today's variance as depending on yesterday's squared returns: $\sigma_t^2=\omega+\alpha r_{t-1}^2$. \textbf{GARCH(1,1)} (Bollerslev, 1986) adds yesterday's variance: $\sigma_t^2=\omega+\alpha r_{t-1}^2+\beta\sigma_{t-1}^2$. \textbf{log-ARCH} models $\ln r_t^2$ linearly:
+\[
+\ln r_t^2=\phi_0+\gamma\ln r_{t-1}^2+u_t .
+\]
+Working with logs makes it a linear regression and guarantees positive variances.
+
+\subsection{Statistics used in your results}
+\begin{itemize}
+  \item \textbf{Cohen's $d$}: difference of two means divided by the pooled standard deviation. 0.2 small, 0.5 medium, 0.8 large.
+  \item \textbf{Welch $t$-test} (means, unequal variances); \textbf{Mann--Whitney} and \textbf{Kolmogorov--Smirnov} (distribution-free checks).
+  \item \textbf{Spearman correlation}: correlation of ranks; robust to outliers and non-linearity.
+  \item \textbf{Moving-block bootstrap}: resample \emph{blocks} of consecutive observations to get confidence intervals for time series, preserving autocorrelation.
+  \item \textbf{$R^2$}: share of variance explained. Always ask: $R^2$ \emph{of what}, over how many points?
+\end{itemize}
+
+%======================================================================
+\section{Your project 1: the horizon-dependent optimal power}
+
+\subsection{The question}
+Which power $p$ makes a backward-looking volatility measure track \emph{future} volatility best? Does that best power depend on the forecast horizon and on market conditions?
+
+\subsection{Data}
+Daily closes from Yahoo Finance: BTC-USD from September 2014, ETH-USD from November 2017, SOL-USD from April 2020, to September 2026. After a 504-day burn-in, the walk-forward samples are 3{,}845 days (BTC), 2{,}696 (ETH), 1{,}813 (SOL), each at horizons $h\in\{1,3,7,14,30\}$.
+
+\subsection{Step by step: how $p^*$ is computed}
+\begin{enumerate}
+  \item \textbf{Power measure.} For each day $t$ and each power on a grid of 49 values (0.10 to 3.00; step 0.05 up to 2, then 0.10), using the trailing $n=252$ days:
+  \[
+  V_t(p)=\frac1n\sum_{i=1}^{n}|r_{t-i}-\mu_t|^p,\qquad M_t(p)=V_t(p)^{1/p},
+  \]
+  with $\mu_t$ the window mean. (Code: \texttt{src/features/power\_measures.py}; a tiny floor $10^{-300}$ avoids $0^p$ problems.)
+  \item \textbf{Target.} $RV_{t,h}=(\sum_{j=0}^{h-1}r_{t+j}^2)^{1/2}$.
+  \item \textbf{Loss.} Over the training sample $T_t$ (all days before $t$, at least 504), z-score both $M_s(p)$ and $RV_{s,h}$ and take the mean absolute difference:
+  \[
+  L_t(p)=\frac{1}{|T_t|}\sum_{s\in T_t}\big|z(M_s(p))-z(RV_{s,h})\big|,\qquad p^*_{t,h}=\arg\min_p L_t(p).
+  \]
+  \item \textbf{Repeat every day} (expanding window). The result is a daily time series $p^*_{t,h}$ for each asset and horizon. Robustness: rolling windows of 252, 504, 756 days.
+\end{enumerate}
+\begin{key}
+Because of the z-scoring, $p^*$ answers ``which power best tracks the \emph{ups and downs} of future volatility'', not ``which power gets the \emph{level} right''. This is why the horizon law is not affected by the forecast-scaling issue in Section~\ref{sec:bug}.
+\end{key}
+
+\subsection{What the loss looks like}
+\begin{figure}[H]\centering\includegraphics[width=0.55\textwidth]{fig5_loss_curves.pdf}
+\caption{BTC: loss vs $p$ (relative to its minimum) by horizon. The minimum moves left as $h$ grows; the curve is flat near the minimum.}\end{figure}
+The loss is flat between about $p=0.2$ and $1.2$ (less than 2\% apart), while $p=2$--$3$ is 6--7\% worse. So $p^*$ is \emph{weakly identified} inside the low-power region: small changes in data can move it a lot, which explains part of its day-to-day variation.
+
+\subsection{Result 1: the horizon power law (BTC)}
+Averaging daily $p^*$ over time at each horizon:
+\[
+p^*(h)\approx0.960\,h^{-0.136}.
+\]
+\begin{figure}[H]\centering\includegraphics[width=0.55\textwidth]{fig1_horizon_law.pdf}
+\caption{Mean walk-forward $p^*$ by horizon (log--log) with fitted power laws.}\end{figure}
+How it was fitted: take the five averages $\bar p^*(1),\dots,\bar p^*(30)$ and regress $\log\bar p^*$ on $\log h$; the slope is $b=-0.136$ and $a=e^{\text{intercept}}=0.960$.
+
+Intuition: over one day, recent large moves carry information about tomorrow, so a power near 1 (responsive but not jump-dominated) works; over a month, individual jumps average out and lower powers that weight typical moves track better.
+\begin{warn}
+The $R^2\approx0.91$--$0.92$ is across \textbf{five averages}, so it says almost nothing about how well the law describes individual days. The exponent also depends on the estimation window (rolling windows give $b$ between $-0.02$ and $-0.24$). ETH ($b=-0.03$) and SOL ($b=-0.03$) show no clear law in this main study.
+\end{warn}
+
+\subsubsection*{Refit on all 19{,}225 daily observations (the honest version)}
+Fitting the same power law to \emph{every} daily $p^*$ (3{,}845 days $\times$ 5 horizons) instead of the five means (script \texttt{scripts/refit\_horizon\_law\_all\_points.py}):
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+Fit & $a$ & $b$ & $R^2$\\
+\midrule
+Old law (5 means), evaluated on all days & 0.960 & $-0.136$ & 0.064\\
+Least squares on all days, level scale & \textbf{0.946} & $\mathbf{-0.126}$ & \textbf{0.064}\\
+Log--log OLS on all days & 0.816 & $-0.161$ & 0.063 (on $\log p^*$)\\
+Within-day (date fixed effects) & -- & $-0.161$ & 0.18 (within-day)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{New empirical formula:} $p^*(h)\approx0.946\,h^{-0.126}$, almost the same as before. Averaging did not distort the \emph{shape}; it only made the $R^2$ look large.
+  \item \textbf{Why $R^2$ is only 0.06:} about 65\% of the variation in $\log p^*$ is a common level that moves over time for all horizons together (calm vs turbulent periods). Horizon explains about 18\% of the variation \emph{within} a day.
+  \item \textbf{The decline is statistically real:} a bootstrap that resamples whole calendar years gives a 90\% interval for $b$ of $[-0.29,-0.04]$, entirely below zero.
+  \item \textbf{But it is not uniform over time:} year by year, $b$ is negative in 2016--2023 but positive in 2024--2026 for the expanding window. With rolling windows (252/504/756 days) it stays negative in most years, so the recent sign flip is at least partly an artefact of the expanding window being dominated by old data. Medians by horizon are also less monotonic than means: the decline is driven partly by episodes of high $p^*$ at short horizons.
+\end{itemize}
+\begin{say}
+``If I fit the law on all 19{,}000 daily values, I get $p^*\approx0.95\,h^{-0.13}$, essentially the same shape, but with $R^2$ around 0.06, because most of the variation in $p^*$ is a common level that moves with market regimes. The horizon effect is statistically significant, about 18\% of the within-day variation, but it's a tendency, not a precise law.''
+\end{say}
+
+\subsection{Result 2: $p^*$ moves in long episodes}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{fig2_btc_pstar_time.pdf}
+\caption{BTC daily $p^*$ for $h=1,7,30$; dashed = horizon law; shaded = $|p^*-p^*(h)|>0.75$.}\end{figure}
+$p^*$ stays near the law for long stretches and then departs for weeks or months, jumping towards 2--3 in turbulent periods (March--June 2020, parts of 2017 and 2019). Change-point detection (PELT) and a Gaussian mixture model find the same episodes.
+
+\textbf{Persistence, honestly:} the expanding-window series has lag-1 autocorrelation $\approx0.999$, but much of that is mechanical (each day is estimated on almost the same data). Estimated on non-overlapping 100-day blocks, the autocorrelation is $\approx0.87$ and decays to zero within about 20 days. So $p^*$ is genuinely persistent over a few weeks.
+
+\subsection{Result 3: regimes, vol-of-vol and drawdowns}
+\begin{itemize}
+  \item \textbf{Regimes:} days are Low/Normal/High volatility by trailing 252-day RV relative to its rolling 33rd/67th percentiles. For BTC at $h=1$, mean $p^*$ is 1.08 (High) vs 0.87 (Low) and 0.72 (Normal): in turbulence, large recent moves are informative, so a higher power works better.
+  \item \textbf{Vol-of-vol drives the departures:} comparing ``deviation days'' ($|p^*-p^*(h)|>0.75$) with others, using lagged 21-day features, the strongest separator among about 20 features is vol-of-vol: mean 0.0089 vs 0.0048, Cohen's $d=0.95$, Welch $p\approx10^{-27}$. Medians are similar (0.0040 vs 0.0037), so the difference comes from a heavy upper tail. \emph{The law breaks down when volatility itself becomes unstable.}
+  \item \textbf{Drawdown:} deeper drawdowns go with higher $p^*$ (Spearman $-0.60$ for BTC at $h=7$; $-0.45$ to $-0.68$ across BTC/ETH). Partly a time effect (deep drawdowns cluster in 2018--19 and 2022): descriptive, not causal.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=0.38\textwidth]{fig3_volofvol.pdf}\hspace{1em}\includegraphics[width=0.45\textwidth]{fig9_window_robustness.pdf}
+\caption{Left: vol-of-vol on normal vs deviation days. Right: robustness of the horizon decline to the estimation window.}\end{figure}
+
+\subsection{Result 4: is it BTC-only? The 27-asset check}
+In the network experiment folder (\texttt{pstar\_multi.py}) the same $p^*$ was recomputed for 23 cryptocurrencies, BTC from 2014, the S\&P 500 (SPY), gold (GLD) and EUR/USD, with two improvements: an \textbf{$h$-day purge} (no target overlap) and re-estimation every 21 days. The exponent $b$ got a moving-block bootstrap 90\% interval.
+\begin{itemize}
+  \item $b<0$ for 61\% of assets, significantly for 39\%. S\&P 500 and gold are flat. FIL, XLM, XRP, HBAR and EUR/USD show \emph{increases}. AAVE is degenerate ($p^*$ stuck at the grid edge).
+  \item BTC (2014--): $b=-0.134$ [$-0.21$, $-0.07$], essentially the original value, \textbf{so the target-overlap caveat did not create the BTC result}.
+\end{itemize}
+\begin{warn}
+In this check ETH shows a clear decline ($b=-0.22$), unlike the main study ($b=-0.03$). They differ in sample (2020 onwards vs 2017 onwards, so the 2017--2019 boom and bust are excluded), in purging, and in re-estimation frequency. Do not present the two ETH results as the same; say the ETH result is sample-dependent.
+\end{warn}
+\begin{figure}[H]\centering\includegraphics[width=0.75\textwidth]{N1_horizon_exponents.pdf}
+\caption{Horizon exponent $b$ with 90\% bootstrap intervals across assets.}\end{figure}
+
+\subsection{Using $p^*$ as a forecaster --- and an error you must know about}
+\label{sec:bug}
+You also tried to \emph{predict} $p^*$ (OLS equation in $1/h$, log-volatility, kurtosis, drawdown; AR(1)+state; linear and XGBoost quantile regressions) and then forecast volatility with $M_t(\hat p^*)$. Findings that remain valid:
+\begin{itemize}
+  \item The AR(1)+state model predicts $p^*$ itself well (out-of-sample $R^2$ 0.48--0.71), but almost all of it comes from lagged $p^*$; the market features add little.
+  \item OLS predictions regress to the mean ($p\approx0.5$--0.9) and miss the high-$p^*$ episodes.
+\end{itemize}
+\begin{warn}
+\textbf{The old forecast comparison is flawed.} In \texttt{src/models/adaptive\_forecast.py}, the forecast is the \emph{daily} measure $M_t(p)$ but the target is the \emph{$h$-day} volatility $RV_{t,h}$, with no $\sqrt h$ scaling. At long horizons every forecast is far too small (bias $\approx -$MAE). By the power-mean inequality, larger $p$ gives larger $M_t(p)$, so the largest power ``wins'' simply for being less too small. That is why ``fixed $p=2$ beats everything at $h\ge3$'' appeared. It is an artefact.
+\end{warn}
+\textbf{Quick re-checks (preliminary, fixed powers $0.5,1,2$, all three coins):}
+\begin{itemize}
+  \item Multiplying by $\sqrt h$ and scoring with MAE makes $p=1$ look best at 3--14 days. But this can be a \emph{second} level artefact: $h$-day volatility is right-skewed, MAE rewards forecasting the median (which is below the mean), and $M(1)\sqrt h<M(2)\sqrt h$ always. So a lower forecast can ``win'' MAE just by being lower.
+  \item Scoring with QLIKE (which penalises under-prediction) makes $p=2$ best at every horizon --- again partly a level effect, in the opposite direction.
+  \item \textbf{Calibrating} each forecast (one scale factor fitted on the first half of the sample, MAE on the second half) makes the three powers \textbf{almost tied} (differences of a few percent, no consistent winner).
+\end{itemize}
+\begin{key}
+Honest conclusion: the old ``variance wins'' result came from a scaling error; once forecasts are put on the same scale, \textbf{no fixed power is clearly better, and the ranking depends on the loss function}. A proper calibrated, walk-forward comparison with DM tests is still to be done. None of this affects the horizon law, because $p^*$ is selected on z-scores.
+\end{key}
+\textbf{In the meeting:} ``my forecasting evaluation had a scaling error; after correcting it, no fixed power clearly wins, so I'm redoing that comparison properly. The horizon law itself is unaffected.''
+
+\subsection{Limitations (say them before he does)}
+\begin{itemize}
+  \item The law is clean for BTC; mixed across assets; exponent depends on the window.
+  \item $p^*$ is weakly identified (flat loss) and its expanding-window persistence is partly mechanical.
+  \item Daily data only; no intraday realised measures; each asset modelled separately in the main study.
+\end{itemize}
+
+%======================================================================
+\section{Your project 2: the network log-ARCH pilot}
+
+\subsection{The idea}
+Crypto volatilities move together. The \textbf{network log-ARCH} model of Mattera and Otto (2023) lets each coin's (log) squared return depend on its neighbours' \emph{at the same time} through a network matrix $W$.
+
+\subsection{The model}
+For $n$ coins, let $Y^*_t=(\ln y_{1t}^2,\dots,\ln y_{nt}^2)^\top$, where $y_{it}$ is the daily return of coin $i$:
+\[
+Y^*_t=\phi_0+\rho\,WY^*_t+\Gamma Y^*_{t-1}+u_t,\qquad \Gamma=\mathrm{diag}(\gamma_1,\dots,\gamma_n).
+\]
+\begin{itemize}
+  \item $\phi_0$: coin-specific intercepts (each coin's baseline volatility level).
+  \item $\Gamma Y^*_{t-1}$: each coin's own ARCH effect from yesterday.
+  \item $\rho WY^*_t$: the \textbf{instantaneous spillover}. Row $i$ of $W$ says how much coin $i$ ``listens'' to each other coin; rows sum to 1 (row-standardised), and $W_{ii}=0$. So $(WY^*_t)_i$ is a weighted average of the other coins' log squared returns \emph{today}. $\rho$ measures spillover strength.
+  \item Solving for $Y^*_t$: $Y^*_t=(I-\rho W)^{-1}(\phi_0+\Gamma Y^*_{t-1}+u_t)$, which requires $|\rho|<1$.
+\end{itemize}
+Practical detail: $\ln y^2$ is $-\infty$ when $y=0$, so $|y|$ is floored at the 0.5\% quantile of non-zero $|y|$ per coin.
+
+\subsection{Networks $W$ you tried}
+\begin{itemize}
+  \item \textbf{A1 Euclidean:} distance between coins' return series, weight $=1/d$, row-standardised.
+  \item \textbf{A2 Correlation:} distance $d_{ij}=\sqrt{2(1-c_{ij})}$ from return correlation $c_{ij}$ (0 for identical series), weight $1/d$, row-standardised.
+  \item \textbf{B3/B5 $k$-nearest neighbours:} each coin links equally to its 3 or 5 most correlated coins.
+  \item \textbf{Uniform:} every coin equally linked to every other ($W_{ij}=1/(n-1)$): a pure ``common market factor''.
+\end{itemize}
+
+\subsection{Why 2SLS is needed}
+$WY^*_t$ is on the right-hand side but it contains today's values of the other coins, which themselves depend on coin $i$ today. So it is correlated with the error $u_t$ (\textbf{endogeneity}), and ordinary least squares would be biased. \textbf{Two-stage least squares (2SLS)} fixes this with \textbf{instruments}: variables correlated with $WY^*_t$ but not with $u_t$. Following the paper, the instruments are lagged network terms $WY^*_{t-1}$ and $W^2Y^*_{t-1}$. Formally, with regressors $X$, instruments $Z$ and $P_Z=Z(Z^\top Z)^{-1}Z^\top$:
+\[
+\hat\beta_{2SLS}=(X^\top P_Z X)^{-1}X^\top P_Z\,y .
+\]
+Standard errors are clustered by day. (The paper uses a GMM estimator; your 2SLS is a simplified version. Say so.)
+
+\textbf{Weak instruments:} if lagged network terms barely predict $WY^*_t$, estimates become noisy. This happened in 21\% of 250-day rolling windows (mostly 2022, standard error $>0.3$), which you masked.
+
+\subsection{Forecasting and evaluation}
+One-step forecast (paper's eq.\ 2.10): $\widehat{Y}^*_{T+1}=(I-\hat\rho W)^{-1}(\hat\phi_0+\hat\Gamma Y^*_T)$.
+\begin{itemize}
+  \item Data: 23 coins (AAVE, ADA, ALGO, ATOM, AVAX, BCH, BNB, BTC, DOGE, DOT, ETC, ETH, FIL, HBAR, LINK, LTC, NEAR, SOL, TRX, UNI, XLM, XMR, XRP), 16 Oct 2020 -- 11 Oct 2026, 2{,}187 days.
+  \item Rolling window of 1{,}000 days, re-estimated daily; 1{,}187 forecast days (13 Jul 2023 -- 11 Oct 2026). Networks fixed from the first window, as in the paper.
+  \item Benchmark: 23 independent log-ARCH(1) models.
+  \item Losses: RMSFE and MAFE on $\ln y^2$; QLIKE on the variance scale. Converting $\widehat{\ln y^2}$ to a variance needs $\E[e^{u}]$, estimated by the average of $e^{\hat u}$ over in-sample residuals (\textbf{smearing}, Duan 1983).
+  \item Per-coin DM tests against the benchmark.
+\end{itemize}
+
+\subsection{Results}
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+Model & $\hat\rho$ (full sample) & MAFE rel. & QLIKE rel. & DM better (sq.\ loss)\\
+\midrule
+Independent log-ARCH & -- & 1.000 & 1.000 & -- \\
+A1 Euclidean & 0.766 (0.024) & 0.995 & 0.983 & 12/23, worse 0 \\
+A2 Correlation & 0.769 (0.024) & 0.995 & 0.984 & 12/23, worse 0 \\
+B3 3-NN & 0.758 (0.041) & 0.999 & 0.996 & 1/23 \\
+B5 5-NN & 0.774 (0.039) & 0.998 & 0.993 & 3/23 \\
+\bottomrule
+\end{tabular}
+\end{center}
+With absolute loss, A1/A2 are significantly better for 6/23 coins. ``Up to 12 of 23, never worse'' is the honest summary.
+
+\begin{itemize}
+  \item \textbf{Topology barely matters:} dense networks (A1, A2) beat sparse ones, and a uniform network forecasts as well as any data-driven one (MAFE 1.7855 vs 1.7856). Spillovers look like \textbf{one common market factor}, unlike the Dow Jones results in the paper.
+  \item \textbf{No stronger spillovers in turbulence:} calm $\hat\rho=0.769$ (0.025) vs turbulent 0.760 (0.027), difference $-0.008$, $z=-3.5$ (small but significant, opposite to the expected sign). Turbulence = market vol-of-vol above its 67th percentile, known one day ahead.
+  \item \textbf{Over time} (250-day windows, weak-instrument windows masked): $\hat\rho$ mostly 0.73--0.83; unrelated to vol-of-vol (Spearman 0.04); rises with average pairwise correlation (Spearman 0.34, $p\approx10^{-9}$).
+  \item The network's gain is slightly larger on turbulent days (0.68\% vs 0.51\% MAFE).
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=0.48\textwidth]{N3_accuracy.pdf}\hfill\includegraphics[width=0.48\textwidth]{N6_rho_path.pdf}
+\caption{Left: forecast accuracy relative to independent models. Right: rolling $\hat\rho$.}\end{figure}
+
+\subsection{Common factor plus local links}
+To separate the market factor from genuine local contagion:
+\[
+Y^*_t=\phi_0+\rho_1UY^*_t+\rho_2LY^*_t+\Gamma Y^*_{t-1}+u_t,
+\]
+with $U$ uniform and $L$ a 3-nearest-neighbour network built on return correlations \emph{after removing the first principal component} (the market factor). Instruments: $UY^*_{t-1}$, $LY^*_{t-1}$, $L^2Y^*_{t-1}$, $ULY^*_{t-1}$. Results: $\hat\rho_1=0.36$ (0.11), $\hat\rho_2=0.42$ (0.11): local spillovers are significant, and the links make economic sense --- XLM--XRP (payments), AAVE--UNI (DeFi), BCH--ETC and BCH--LTC (older proof-of-work coins), ATOM--DOT (interoperability). But they \textbf{do not improve forecasts} (MAFE 1.7861 vs 1.7855 uniform-only).
+\begin{figure}[H]\centering\includegraphics[width=0.5\textwidth]{N8_local_spillovers.pdf}\caption{Residual (local) network after removing the market factor.}\end{figure}
+
+\begin{say}
+``Spillovers in crypto are mostly one market-wide factor. Once you remove it, there are real local links that make economic sense, but they are too weak to help forecasts yet.''
+\end{say}
+
+%======================================================================
+\section{Options and volatility surfaces from zero}
+
+\subsection{Options}
+A \textbf{European call} with strike $K$ and maturity $T$ pays $\max(S_T-K,0)$; a \textbf{put} pays $\max(K-S_T,0)$. Their prices today depend on how likely and how far the price may move: more volatility $\Rightarrow$ more valuable options. \textbf{Put--call parity}: $C-P=e^{-rT}(F-K)$, where $F$ is the forward price.
+
+\subsection{Black--Scholes and implied volatility}
+Under Black--Scholes (log-normal prices, constant volatility $\sigma$), with forward $F$:
+\[
+C=e^{-rT}\big[F\,N(d_1)-K\,N(d_2)\big],\quad d_{1}=\frac{\ln(F/K)+\tfrac12\sigma^2T}{\sigma\sqrt T},\quad d_2=d_1-\sigma\sqrt T,
+\]
+with $N$ the standard normal CDF. The \textbf{implied volatility} $\sigma_{\text{imp}}(K,T)$ is the $\sigma$ that makes this formula equal to the market price. It is just a convenient \emph{quoting unit} for prices.
+
+\subsection{Smile, skew, term structure, surface}
+If Black--Scholes were true, $\sigma_{\text{imp}}$ would be the same for all strikes and maturities. In reality it varies: a \textbf{smile} or \textbf{skew} across strikes (crash fear makes low-strike puts expensive) and a \textbf{term structure} across maturities. The whole function $(K,T)\mapsto\sigma_{\text{imp}}$ is the \textbf{implied-volatility surface}. Coordinates used in the proposal:
+\begin{itemize}
+  \item $k=\ln(K/F)$: log-moneyness ($k=0$ at the money);
+  \item $\tau=T$: time to maturity;
+  \item $w(k,\tau)=\sigma_{\text{imp}}^2(k,\tau)\,\tau$: total implied variance.
+\end{itemize}
+In these units, $d_1=\frac{-k+w/2}{\sqrt w}$ and $d_2=\frac{-k-w/2}{\sqrt w}$.
+
+\subsection{Standard surface models: SVI and SSVI}
+Raw \textbf{SVI} (Gatheral) for one maturity: $w(k)=a+b\big(\rho(k-m)+\sqrt{(k-m)^2+\sigma^2}\big)$: five parameters, a hyperbola-like smile. \textbf{SSVI} (Gatheral and Jacquier, 2014) for the whole surface:
+\[
+w(k,\theta_\tau)=\tfrac{\theta_\tau}{2}\Big(1+\rho\varphi(\theta_\tau)k+\sqrt{(\varphi(\theta_\tau)k+\rho)^2+1-\rho^2}\Big),
+\]
+with $\theta_\tau$ the at-the-money total variance. They come with known no-arbitrage conditions, but are rigid: few parameters, hard to capture very local features (for example a steep short-dated crypto smile).
+
+\subsection{Why the derivatives of the surface matter}
+\begin{enumerate}
+  \item \textbf{Risk-neutral density (Breeden--Litzenberger, 1978):} $\frac{\partial^2C}{\partial K^2}=e^{-rT}q(K)$, where $q$ is the market-implied probability density of $S_T$. So the \emph{second derivative} of prices is a probability distribution. In $k$-coordinates the density is proportional to $g(k)\,\frac{1}{\sqrt{2\pi w}}e^{-d_2^2/2}$.
+  \item \textbf{No butterfly arbitrage} (a density can't be negative) $\iff$ Durrleman's condition
+  \[
+  g(k)=\Big(1-\frac{k\,w'}{2w}\Big)^2-\frac{(w')^2}{4}\Big(\frac1w+\frac14\Big)+\frac{w''}{2}\ \ge 0,
+  \]
+  with $'=\partial_k$. It involves $w$, its slope and its \textbf{curvature}.
+  \item \textbf{No calendar arbitrage:} $\partial_\tau w(k,\tau)\ge0$ (total variance cannot fall with maturity at fixed $k$).
+  \item \textbf{Dupire local volatility} (1994), the volatility used to price exotics consistently with the surface: $\sigma_{\text{loc}}^2(k,\tau)=\partial_\tau w\,/\,g(k)$. Noisy $w''$ or $\partial_\tau w$ make local volatility explode or go negative.
+  \item \textbf{Greeks:} delta $\partial C/\partial S$, gamma $\partial^2C/\partial S^2$, vega $\partial C/\partial\sigma$, theta $\partial C/\partial t$ --- the hedging sensitivities. Wiggly surfaces give unstable Greeks.
+\end{enumerate}
+\begin{key}
+A surface can match quoted prices to within the bid--ask spread and still have negative densities, arbitrage and exploding local volatility, because those depend on first and second derivatives. \textbf{This is the analogue of ``velocity is accurate but enstrophy is wrong'' in his paper.}
+\end{key}
+
+\subsection{Crypto options specifics}
+\begin{itemize}
+  \item \textbf{Deribit} is the dominant venue for BTC and ETH options; the public API gives the full option chain (with mark implied volatilities) for free, in real time. Historical tick data comes from vendors (for example Tardis.dev).
+  \item Deribit options are \textbf{inverse} (settled in the coin, not USD) and European; markets trade 24/7; short maturities (daily, weekly) are very active; skews flip between put and call sides depending on sentiment.
+\end{itemize}
+
+%======================================================================
+\section{Turbulence and Prof.\ Frankel's work}
+
+\subsection{Fluid basics}
+A flow has a \textbf{velocity field} $\mathbf u(\mathbf x,t)$. Incompressible flow obeys the Navier--Stokes equations
+\[
+\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u=-\tfrac1\rho\nabla p+\nu\nabla^2\mathbf u,\qquad \nabla\cdot\mathbf u=0,
+\]
+with $\nu$ the viscosity. The \textbf{Reynolds number} $Re=UL/\nu$ (speed $\times$ size / viscosity) measures inertia vs viscosity; high $Re$ $\Rightarrow$ turbulence.
+\begin{itemize}
+  \item \textbf{Vorticity} $\boldsymbol\omega=\nabla\times\mathbf u$: local rotation (a \emph{first derivative} of velocity).
+  \item \textbf{Kinetic energy} $\tfrac12\int|\mathbf u|^2$ and \textbf{enstrophy} $\tfrac12\int|\boldsymbol\omega|^2$. Enstrophy measures small-scale rotational activity; energy dissipation is $\varepsilon=\nu\langle|\boldsymbol\omega|^2\rangle$ in homogeneous turbulence. Derivatives amplify small scales, so enstrophy is dominated by the \emph{smallest eddies}.
+\end{itemize}
+
+\subsection{The energy cascade and Kolmogorov (1941)}
+Energy enters at large scales, is passed to smaller and smaller eddies, and is dissipated by viscosity at the smallest (Kolmogorov) scale. In the intermediate \emph{inertial range}, Kolmogorov's theory gives the energy spectrum $E(\kappa)\propto\varepsilon^{2/3}\kappa^{-5/3}$ ($\kappa$ = wavenumber $\approx$ 1/size).
+
+\textbf{Structure functions:} with the velocity increment $\delta u(\ell)=u(x+\ell)-u(x)$,
+\[
+S_p(\ell)=\E\,|\delta u(\ell)|^p\ \propto\ \ell^{\zeta_p}.
+\]
+Kolmogorov predicts $\zeta_p=p/3$; experiments show $\zeta_p$ bends below $p/3$ for large $p$: \textbf{intermittency} (rare, intense events dominate high moments). This ``moments of order $p$ change with scale'' idea is the closest turbulence concept to your $p^*(h)$ work.
+
+\subsection{Simulating turbulence: DNS, LES, subgrid models}
+\begin{itemize}
+  \item \textbf{DNS} (direct numerical simulation): resolve every scale. Exact but extremely expensive.
+  \item \textbf{LES} (large eddy simulation), his core expertise: filter the equations, resolve the large eddies, and \textbf{model} the effect of the unresolved small ones with a \textbf{subgrid-scale (SGS) model}. Classic: Smagorinsky, eddy viscosity $\nu_t=(C_s\Delta)^2|\bar S|$, with $\Delta$ the filter width and $|\bar S|$ the resolved strain rate. ML is now used to learn SGS models (``closures'').
+  \item \textbf{RANS}: model all turbulence statistically (cheapest, least detailed).
+\end{itemize}
+
+\subsection{Machine learning for flows}
+\begin{itemize}
+  \item \textbf{Physics-informed neural networks (PINNs)} (Raissi, Perdikaris and Karniadakis, 2019): train a network so that it fits data \emph{and} satisfies the governing equations, by adding the equation residuals at ``collocation points'' to the loss. His group has a 2026 paper on quantum PINNs for Maxwell's equations.
+  \item \textbf{Gaussian splatting} (Kerbl et al., 2023): represent a 3D scene as many learnable Gaussian blobs (position, size/shape, colour, opacity) optimised by gradient descent; famous for fast, compact, high-quality rendering. His group borrowed the idea for flow fields.
+\end{itemize}
+
+\subsection{His paper in detail: Gaussian field representations for turbulent flow}
+Shenoy and Frankel (2026), \emph{Computers \& Fluids} 318, 107202.
+\begin{itemize}
+  \item \textbf{Representation:} velocity $\mathbf u(\mathbf x)\approx\sum_i \mathbf a_i\exp\!\big(-\tfrac12(\mathbf x-\boldsymbol\mu_i)^\top\Sigma_i^{-1}(\mathbf x-\boldsymbol\mu_i)\big)$ with learnable positions $\boldsymbol\mu_i$, amplitudes $\mathbf a_i$ and scales $\Sigma_i$. Continuous, grid-independent; derivatives (vorticity, enstrophy) can be evaluated analytically.
+  \item \textbf{Test case:} 3D \textbf{Taylor--Green vortex} --- a standard flow that starts smooth ($u=\sin x\cos y\cos z$, $v=-\cos x\sin y\cos z$, $w=0$) and breaks down into fully developed turbulence, so one can test every stage.
+  \item \textbf{Findings:} isotropic (round) Gaussians reach compression ratios above $10^3$--$10^4$ with accurate velocity, but \textbf{enstrophy degrades} (small scales lost). Of the structure-aware fixes --- adaptive placement, multi-resolution kernels, anisotropic Gaussians --- \textbf{anisotropic} ones help most (they align with elongated vortex structures and recover intermediate and high wavenumbers). A compact-support Beta basis helps enstrophy in some cases but creates local artefacts. Conclusion: the bottleneck is \emph{geometric expressiveness, not parameter count}.
+\end{itemize}
+\begin{say}
+``What I found striking in your paper is that the velocity was easy but the enstrophy was hard, and that anisotropy, not more Gaussians, was the fix. Option surfaces have exactly that structure: prices are easy, densities and local volatility are hard.''
+\end{say}
+
+%======================================================================
+\section{The bridge: how your work connects to his}
+
+\subsection{Analogy table}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+\toprule
+\textbf{Turbulence (his paper)} & \textbf{Option surface (proposal)}\\
+\midrule
+Velocity field $\mathbf u(\mathbf x)$ & Total implied variance $w(k,\tau)$\\
+Space $\mathbf x$ & $(k,\log\tau)$\\
+Vorticity, enstrophy (derivatives) & Slope/curvature: density, $g(k)$, local volatility, Greeks\\
+Navier--Stokes residual in a PINN & No-arbitrage conditions $g(k)\ge0$, $\partial_\tau w\ge0$ as penalties\\
+Elongated vortex tubes & Steep, skewed short-dated smiles; slow term structure\\
+Smooth $\to$ fully turbulent (Taylor--Green) & Calm market $\to$ crash (e.g.\ FTX, Nov 2022)\\
+Degrees of freedom needed grow with turbulence & Number of Gaussians needed grows with stress?\\
+Lagrangian particle tracking & Tracking each Gaussian from day to day\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Where your earlier results come in}
+\begin{itemize}
+  \item \textbf{$p^*(h)$} says the right way to measure crypto volatility depends on the time scale, and this structure \emph{breaks down when vol-of-vol spikes}. The proposal's question 3 asks the same of the option surface: does its complexity jump in stress? This is the most direct link to your own work.
+  \item \textbf{Network log-ARCH} shows crypto volatility is dominated by a common factor: a reason to expect BTC and ETH surfaces to move together, and a possible input for forecasting surface dynamics.
+\end{itemize}
+\begin{warn}
+\textbf{Analogy, not identity.} Structure functions are moments of velocity \emph{increments across spatial scales}; your $p^*(h)$ is the power of a trailing measure that best tracks future volatility at horizon $h$. Both are about ``how statistics change with scale'', but they are not the same object. The markets--turbulence analogy is old (Ghashghaie et al., \emph{Nature} 1996) and was also criticised for real differences (Mantegna and Stanley, \emph{Nature} 1996): for example, returns are nearly uncorrelated in time while velocities are not, and there is no conserved ``energy'' flowing through scales in markets. A turbulence expert will appreciate you knowing this.
+\end{warn}
+
+\subsection{The proposal, explained simply}
+\textbf{Model.} $w(k,\tau)=w_0(k,\tau)+\sum_{i=1}^N a_i\exp(-\tfrac12(x-\mu_i)^\top\Sigma_i^{-1}(x-\mu_i))$, $x=(k,\log\tau)$. $w_0$: a simple baseline (SSVI). Each Gaussian adds a local bump with learnable centre, height and (stretched, rotated) shape; $\Sigma_i=L_iL_i^\top$ with $L_i$ lower-triangular keeps it valid.
+
+\textbf{Training} (PyTorch, Adam optimiser):
+\[
+\mathcal L=\underbrace{\sum_{\text{quotes}}\omega_j\big(\sigma^{\text{model}}_j-\sigma^{\text{mkt}}_j\big)^2}_{\text{fit (vega/spread weighted)}}
++\lambda_1\!\!\sum_{\text{colloc.}}\!\![-g(k)]_+^2+\lambda_2\!\!\sum_{\text{colloc.}}\!\![-\partial_\tau w]_+^2+\lambda_3\,\text{roughness}(\sigma_{\text{loc}}),
+\]
+where $[x]_+=\max(x,0)$ and collocation points cover a dense $(k,\tau)$ grid, including places without quotes. All derivatives are analytic (or exact via autograd).
+
+\textbf{Four research questions:} (1) compression vs derivative fidelity, isotropic vs anisotropic vs multi-resolution; (2) arbitrage-free fitting vs SSVI and neural smoothers (Ackerer et al., 2020; HyperIV, ICML 2025); (3) number of Gaussians needed as a stress indicator; (4) Lagrangian tracking and forecasting of the Gaussians.
+
+\textbf{First week of real work (if asked ``what would you do first?''):} pull Deribit BTC chains every hour via the public API; fit SSVI per snapshot as a baseline; fit $N=5,10,20,40$ isotropic vs anisotropic Gaussians; plot fit error and the number of $g(k)<0$ points vs $N$. That one figure already tests the core hypothesis.
+
+\begin{say}
+Be upfront: ``I haven't built this yet; it's a proposal. My evidence so far is on realised volatility. If you think the direction is right, I can have a first prototype on Deribit data within a couple of weeks.''
+\end{say}
+
+%======================================================================
+\section{Questions he might ask, with honest answers}
+\begin{enumerate}
+  \item \textbf{Tell me about yourself.} Final-year CS at BITS Pilani; empirical volatility research on crypto; co-first author of an ML paper under review at ACL; interested in ML for financial markets with a scientific-computing flavour.
+  \item \textbf{What exactly is $p^*$?} The power of absolute returns whose trailing measure best tracks the ups and downs of future realised volatility, chosen walk-forward by z-scored MAE.
+  \item \textbf{Why z-score?} Different powers live on different scales; z-scoring compares timing and relative size, not level.
+  \item \textbf{How strong is the horizon law?} Direction robust for BTC; exponent window-dependent; $R^2$ is over 5 averages, daily scatter is large; mixed across assets (61\% negative, 39\% significant); flat for S\&P 500 and gold.
+  \item \textbf{Does it forecast better?} My original comparison had a horizon-scaling error; after correcting it, no fixed power clearly wins and the ranking depends on the loss. A proper calibrated comparison is next.
+  \item \textbf{Why is BTC different from stocks?} Honest answer: I don't know yet. Candidates: heavier tails and jumps, 24/7 trading, more frequent regime shifts.
+  \item \textbf{What is $\rho$?} Strength of same-day spillover of log squared returns through the network; 0.77 means very strong co-movement.
+  \item \textbf{Why 2SLS?} $WY^*_t$ is endogenous; lagged network terms are instruments.
+  \item \textbf{Why Gaussians instead of a neural network?} Exact derivatives, interpretable parameters, compact, fast; and we can test the turbulence finding (anisotropy) directly. A neural smoother is a benchmark.
+  \item \textbf{How do you enforce no-arbitrage?} Soft penalties on $g(k)<0$ and $\partial_\tau w<0$ on collocation points, like PINN residuals; check violations after fitting.
+  \item \textbf{What if quotes are sparse in the wings?} Weight by bid--ask spread; the baseline $w_0$ and penalties regularise; evaluate on held-out strikes.
+  \item \textbf{How would you measure ``complexity''?} Smallest $N$ reaching a fixed fit and arbitrage tolerance, or an $L_1$/sparsity penalty that switches off unneeded Gaussians; compare calm vs stress periods.
+  \item \textbf{Data?} Deribit public API now; vendor history under funding.
+  \item \textbf{What output in 5 months?} Working paper, open-source library, benchmark dataset.
+  \item \textbf{Why do you want to come to Haifa / my group?} The Gaussian representation work is directly relevant; strong scientific computing; I want to learn the physics-informed side properly.
+  \item \textbf{What do you know about LES?} Resolve large eddies, model small ones with a subgrid model (e.g.\ Smagorinsky); ML closures are an active topic.
+  \item \textbf{Weaknesses?} Limited options-pricing implementation experience so far; I learn fast and have built full research pipelines alone.
+\end{enumerate}
+
+\begin{warn}
+\textbf{The Sharpe 1.42 trading pipeline} appears in your CV and emails, but its code is not in this project folder, so this guide cannot explain it. If you cannot describe the strategy, data, costs and test period in 30 seconds from your own records, do not bring it up.
+\end{warn}
+
+%======================================================================
+\section{Making a good impression}
+\begin{itemize}
+  \item \textbf{Culture:} Israeli academic culture is direct and informal (\emph{dugri}). Short, concrete, honest answers are valued; ``I don't know, I'll find out'' is respected; over-selling is not. He may move fast and switch to first names quickly --- follow his lead.
+  \item \textbf{Week:} Sunday--Thursday workweek; Friday and Saturday are the weekend.
+  \item \textbf{Avoid} politics or current events entirely; keep it about science.
+  \item \textbf{Show homework:} mention one specific detail of his paper (anisotropy beat adaptive placement; the Taylor--Green test case).
+  \item \textbf{Be practical:} he is trying to get funding; make his job easy --- offer to adapt the proposal, write sections, or produce a prototype figure by a fixed date.
+  \item \textbf{Ask about funding clearly but politely}, once, near the end: source, whether it covers travel and living costs for January--May on-site, and timing.
+  \item \textbf{Close} by summarising: ``So I will (1) ..., (2) ... by [date]; you will ...''. Then a thank-you email within 24 hours.
+\end{itemize}
+
+\subsection*{Follow-up email template}
+\textit{Dear Professor Frankel, thank you very much for your time today. As discussed, I will [revise the proposal to focus on X / build a first prototype on Deribit data] and send it to you by [date]. Please let me know if anything else would help with the funding application. Kind regards, Aditya}
+
+%======================================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+{\small
+Bollerslev, T.\ (1986). Generalized autoregressive conditional heteroskedasticity. \emph{J.\ Econometrics} 31, 307--327.\\
+Breeden, D.\ and Litzenberger, R.\ (1978). Prices of state-contingent claims implicit in option prices. \emph{J.\ Business} 51, 621--651.\\
+Duan, N.\ (1983). Smearing estimate: a nonparametric retransformation method. \emph{JASA} 78, 605--610.\\
+Dupire, B.\ (1994). Pricing with a smile. \emph{Risk} 7, 18--20.\\
+Engle, R.\ (1982). Autoregressive conditional heteroscedasticity. \emph{Econometrica} 50, 987--1007.\\
+Gatheral, J.\ and Jacquier, A.\ (2014). Arbitrage-free SVI volatility surfaces. \emph{Quantitative Finance} 14, 59--71.\\
+Ghashghaie, S.\ et al.\ (1996). Turbulent cascades in foreign exchange markets. \emph{Nature} 381, 767--770.\\
+Kerbl, B.\ et al.\ (2023). 3D Gaussian splatting for real-time radiance field rendering. \emph{ACM Trans.\ Graphics} 42(4).\\
+Mantegna, R.\ and Stanley, H.\ E.\ (1996). Turbulence and financial markets. \emph{Nature} 383, 587--588.\\
+Mattera, R.\ and Otto, P.\ (2023). Network log-ARCH models for forecasting stock market volatility. arXiv:2303.11064.\\
+Patton, A.\ (2011). Volatility forecast comparison using imperfect volatility proxies. \emph{J.\ Econometrics} 160, 246--256.\\
+Raissi, M., Perdikaris, P.\ and Karniadakis, G.\ (2019). Physics-informed neural networks. \emph{J.\ Comput.\ Phys.} 378, 686--707.\\
+Shenoy, D.\ V.\ and Frankel, S.\ H.\ (2026). Gaussian field representations for turbulent flow. \emph{Computers \& Fluids} 318, 107202.\\
+Ackerer, D., Tagasovska, N.\ and Vatter, T.\ (2020). Deep smoothing of the implied volatility surface. \emph{NeurIPS}.}
+\end{document}

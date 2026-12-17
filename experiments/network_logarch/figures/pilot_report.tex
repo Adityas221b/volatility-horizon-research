@@ -1,0 +1,134 @@
+\documentclass[10.5pt]{article}
+\usepackage[a4paper,left=0.85in,right=0.85in,top=0.7in,bottom=0.7in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{float}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1.5pt, parsep=0pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=1.5pt, parsep=0pt, topsep=2pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\vspace{-0.6em}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{9pt}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\pagestyle{plain}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Network log-ARCH Models for Cryptocurrency Volatility}\\[3pt]
+{\large A first replication on 23 coins, and how it connects to horizon-dependent volatility measurement}\\[5pt]
+Aditya Singh, BITS Pilani (India) \quad $|$ \quad \href{mailto:spirokinetics@gmail.com}{spirokinetics@gmail.com} \quad $|$ \quad October 2026
+\end{center}
+
+\textbf{Summary.} I applied the network log-ARCH model of Mattera and Otto (2023) to daily returns of 23 large cryptocurrencies (October 2020 -- October 2026). Four findings: (1) instantaneous network spillovers are strong ($\hat\rho\approx0.77$) and stable across network definitions; (2) they improve one-step volatility forecasts over independent log-ARCH models modestly but consistently: about 0.5\% lower MAFE and 1.7\% lower QLIKE, significantly better for up to 12 of 23 coins and never significantly worse; (3) in crypto the network \emph{topology} barely matters: a uniform network (all coins equally linked) forecasts as well as any data-driven network, while sparse $k$-nearest-neighbour networks help much less, so the spillover acts like a single market-wide volatility factor; (4) the spillover strength tracks average market correlation, not turbulence (volatility-of-volatility). Separately, re-testing my horizon-dependent optimal power on 27 assets shows a significant horizon effect in many, but not all, crypto assets and none in equities or gold. Section~\ref{sec:joint} proposes how the two lines of work fit together.
+
+\section{Model, data and design}
+Following Mattera and Otto (2023, eq.~2.8), with $Y^*_t=(\ln y_t^2(s_1),\dots,\ln y_t^2(s_n))'$,
+\[
+Y^*_t=\phi_0+\rho\,W Y^*_t+\Gamma\,Y^*_{t-1}+u_t,\qquad \Gamma=\mathrm{diag}(\gamma_1,\dots,\gamma_n),
+\]
+with node-specific intercepts and temporal ARCH effects. The endogenous term $WY^*_t$ is instrumented by $WY^*_{t-1}$ and $W^2Y^*_{t-1}$ (2SLS/GMM; a simplified version of the orthonormal-transformation GMM of Otto et al., 2022). The one-step forecast is $\hat Y^*_{T+1}=(I-\hat\rho W)^{-1}(\hat\phi_0+\hat\Gamma Y^*_T)$.
+
+\begin{itemize}
+  \item \textbf{Data:} daily log returns of 23 coins from Yahoo Finance (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, AVAX, DOT, LINK, LTC, BCH, TRX, XLM, ATOM, ETC, FIL, NEAR, ALGO, HBAR, UNI, AAVE, XMR), 16 Oct 2020 -- 11 Oct 2026, $T=2187$ days. To avoid $\ln 0$, $|y|$ is floored at each coin's 0.5\% quantile of non-zero absolute returns.
+  \item \textbf{Networks} (row-standardised), as in the paper: inverse Euclidean distance (A1), inverse correlation distance $\sqrt{2(1-\rho_{ij})}$ (A2), and correlation $k$-nearest neighbours with $k=3,5$ (B3, B5), built on the first 1000 days and then held fixed.
+  \item \textbf{Forecasting:} rolling 1000-day window, re-estimated daily, 1187 one-step forecasts (13 Jul 2023 -- 11 Oct 2026). Benchmark: independent log-ARCH(1). Losses: RMSFE and MAFE of $\hat Y^*$ against $\ln y^2$ (as in the paper), plus QLIKE on the variance scale using the smearing estimator. Per-coin Diebold--Mariano tests.
+  \item \textbf{Regime extension:} separate $\rho$ on calm and turbulent days, where turbulent means that the volatility-of-volatility of an equal-weight crypto index (known one day ahead) exceeds its 67th percentile.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{N2_network.pdf}
+\caption{Correlation 3-nearest-neighbour network (first 1000 days); positions from multidimensional scaling of correlation distances. ETH, LINK, LTC and DOT are the most frequent nearest neighbours of other coins.}
+\end{figure}
+
+\section{Results}
+\textbf{Strong, stable spillovers.} Full-sample estimates are almost identical across networks: $\hat\rho=0.766$ (A1), $0.769$ (A2), $0.758$ (B3), $0.774$ (B5), with day-clustered standard errors of 0.02--0.04. A uniform network gives $\hat\rho=0.767$. The temporal ARCH effects are small (mean $\hat\gamma_i\approx0.065$), because $\ln y_t^2$ is a very noisy proxy at lag one, so most of the explained variation comes from the instantaneous network term.
+
+\textbf{Forecasting gains are modest but robust.} Table~\ref{tab:acc} and Figure~\ref{fig:acc} report out-of-sample accuracy. The inverse-distance networks reduce MAFE by 0.5\% and QLIKE by 1.7\%. In Diebold--Mariano tests they are significantly better than the univariate models for 6 (absolute loss) and 12 (squared loss) of 23 coins, and significantly worse for none. The sparse $k$-NN networks help much less. The gain is positive for 22 of 23 coins (Figure~\ref{fig:coin}), largest for UNI, FIL, ETH and TRX (about 1\%), and slightly negative only for DOGE.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Model & RMSFE & MAFE & QLIKE & DM better (abs / sq) & DM worse \\
+\midrule
+Univariate log-ARCH(1) & 2.360 & 1.795 & 1.843 & -- & -- \\
+A1 Euclidean, inverse distance & 2.346 & 1.786 & \textbf{1.812} & 6 / 12 & 0 \\
+A2 Correlation, inverse distance & 2.346 & 1.786 & 1.813 & 6 / 12 & 0 \\
+B3 Correlation 3-NN & 2.356 & 1.794 & 1.835 & 0 / 1 & 1 \\
+B5 Correlation 5-NN & 2.354 & 1.792 & 1.830 & 1 / 3 & 0 \\
+Uniform network & 2.346 & 1.786 & -- & -- & -- \\
+Regime network (A2) & \textbf{2.343} & \textbf{1.784} & 1.816 & 7 / 14 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Out-of-sample accuracy (1187 one-step forecasts per coin, averaged over 23 coins) and number of coins with significant Diebold--Mariano differences at 5\% vs the univariate benchmark.}
+\label{tab:acc}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{N3_accuracy.pdf}
+\caption{Loss relative to independent log-ARCH(1) models.}
+\label{fig:acc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{N4_per_coin.pdf}
+\caption{Per-coin MAFE reduction of the correlation inverse-distance network (A2).}
+\label{fig:coin}
+\end{figure}
+
+\textbf{Topology barely matters in crypto.} The row-standardised inverse-distance weights are close to uniform (coefficient of variation 0.10), because crypto returns are all strongly correlated with each other. A network in which every coin is equally linked gives the same $\hat\rho$ and the same, in fact marginally the best, MAFE (1.7855 vs 1.7856), while sparse $k$-NN networks, which cut most links, lose most of the gain. So in crypto the instantaneous spillover behaves like a common market-wide volatility factor rather than local contagion. This contrasts with the Dow Jones stocks in the paper, where the choice of network mattered for accuracy.
+
+\textbf{Spillovers do not intensify in turbulence.} I expected stronger spillovers when volatility is unstable. The data say the opposite, though the effect is small: $\hat\rho=0.769$ (s.e.\ 0.025) on calm days vs $0.760$ (0.027) on turbulent days, a difference of $-0.008$ ($z=-3.5$, Figure~\ref{fig:reg}). Over time (Figure~\ref{fig:path}), $\hat\rho$ from 250-day windows stays mostly between 0.73 and 0.83, is unrelated to volatility-of-volatility (Spearman 0.04, $p=0.49$), and rises with the average pairwise return correlation (Spearman 0.34, $p\approx10^{-9}$). In 21\% of the windows, mostly in 2022, the instruments are weak (s.e.\ $>0.3$) and the estimates are masked. Even so, the network's forecast gain is somewhat larger on turbulent days (0.68\% vs 0.51\% MAFE reduction), so the network matters more when volatility matters most, through the common factor rather than a larger $\rho$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.36\textwidth]{N5_regime_rho.pdf}\hspace{0.03\textwidth}
+\includegraphics[width=0.36\textwidth]{N7_gain_by_regime.pdf}
+\caption{Left: spillover parameter on calm vs turbulent days (95\% intervals, day-clustered). Right: MAFE reduction of the network model on calm vs turbulent forecast days.}
+\label{fig:reg}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{N6_rho_path.pdf}
+\caption{Spillover $\hat\rho$ from 250-day rolling windows (95\% band; weak-instrument windows with s.e.\ $>0.3$ masked) and market volatility-of-volatility.}
+\label{fig:path}
+\end{figure}
+
+\section{Horizon-dependent optimal power across 27 assets}
+In my earlier work the optimal power $p^*$ of a volatility measure fell with the forecast horizon for BTC. To check whether this is BTC-specific, I recomputed $p^*(t,h)$ for all 23 coins, BTC since 2014, the S\&P 500 (SPY), gold (GLD) and EUR/USD. I used the same definition but (i) purged the last $h$ days of each training sample so that no target overlaps the forecast date, and (ii) re-estimated every 21 days. Figure~\ref{fig:multi} shows the horizon exponent $b$ in mean $p^*(h)=a\,h^b$ with 90\% moving-block bootstrap intervals.
+\begin{itemize}
+  \item \textbf{BTC's law survives the purge:} $b=-0.134$ [$-0.21$, $-0.07$], $R^2=0.90$ since 2014.
+  \item \textbf{It is not universal:} $b<0$ for 61\% of assets and significantly so for 39\%. ETH, LTC, BCH, ETC, BNB, ATOM and XMR show clear declines; FIL, XLM, XRP, HBAR and EUR/USD show increases; the S\&P 500 and gold are flat. (AAVE's estimate is degenerate, with $p^*$ at the lower grid bound.)
+\end{itemize}
+So the horizon effect looks like a feature of many crypto assets, not of financial volatility in general.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{N1_horizon_exponents.pdf}
+\caption{Horizon exponent $b$ with 90\% block-bootstrap intervals. Red: significantly negative; green: significantly positive; grey: not significant; blue: traditional assets.}
+\label{fig:multi}
+\end{figure}
+
+\section{How the two lines of work connect}
+\label{sec:joint}
+\begin{enumerate}
+  \item \textbf{The log transform is one end of the power family.} The log-ARCH model works with $\ln y^2$, which is the $\lambda\to0$ limit of the Box--Cox transform $(|y|^{\lambda}-1)/\lambda$, i.e.\ of the power family whose optimal exponent I studied. My results say that the best power depends on the horizon and the asset. This suggests a \emph{Box--Cox network ARCH} in which the transformation parameter is estimated, or chosen per horizon, with log-ARCH as the special case $\lambda=0$, and a direct test of whether $\lambda=0$ is optimal for one-step and multi-step network forecasts.
+  \item \textbf{A common factor plus local links.} Because the dense networks act as a market factor, a natural extension is to separate a common crypto volatility factor from residual local spillovers, for example a uniform $W$ plus a sparse correlation-residual network, and ask whether any genuine local contagion remains, e.g.\ within the Ethereum ecosystem.
+  \item \textbf{Longer memory.} With $\hat\gamma_i\approx0.07$, one lag of $\ln y^2$ carries little information. Adding weekly and monthly averages of $\ln y^2$ (HAR-type terms) to the network log-ARCH should strengthen both the temporal part and the instruments, which were weak in 2022.
+  \item \textbf{Multi-step horizons.} My horizon results matter for multi-step forecasts, which the network model can produce recursively; comparing network forecasts across $h=1,\dots,30$ would show where network information adds most.
+\end{enumerate}
+
+\section{Caveats}
+This is a first, fast replication: a simplified 2SLS rather than the full orthonormal-transformation GMM; squared returns as the volatility proxy (as in the paper) rather than intraday realised measures; networks fixed from the first window; and a single sample period. The gains are statistically clear for several coins but economically small, as is typical for one-step forecasts with a noisy proxy.
+
+\vspace{2pt}
+{\small\textit{Code}: Python (numpy, pandas, yfinance, scipy); the full experiment (data download, estimation, forecasting, figures) runs in a few minutes and I can share it.}
+\end{document}

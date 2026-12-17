@@ -1,0 +1,545 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=0.85in,right=0.85in,top=0.75in,bottom=0.75in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathmorphing,fit,backgrounds}
+
+\definecolor{ink}{HTML}{1B2130}
+\definecolor{flow}{HTML}{1F6F8B}   % turbulence side
+\definecolor{mkt}{HTML}{B5541C}    % market side
+\definecolor{acc}{HTML}{2F4FC4}
+\definecolor{okc}{HTML}{1D7A4F}
+\definecolor{badc}{HTML}{B3261E}
+
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+\setlist[itemize]{leftmargin=1.3em, itemsep=2pt, parsep=0pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, parsep=0pt, topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\newtcolorbox{key}{colback=acc!5,colframe=acc!70!black,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Key idea}
+\newtcolorbox{say}{colback=okc!6,colframe=okc!80!black,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Say it like this}
+\newtcolorbox{warn}{colback=badc!5,colframe=badc!80!black,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Be careful}
+\newtcolorbox{analogy}[1]{enhanced,colback=white,colframe=ink!60,boxrule=0.6pt,arc=3pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=white,colbacktitle=ink!80,title={#1}}
+
+\tikzset{
+  box/.style={draw, rounded corners=3pt, align=center, inner sep=5pt, font=\small},
+  fbox/.style={box, fill=flow!8, draw=flow!80},
+  mbox/.style={box, fill=mkt!8, draw=mkt!80},
+  abox/.style={box, fill=acc!8, draw=acc!80},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lab/.style={font=\scriptsize, align=center},
+}
+
+\begin{document}
+
+%=====================================================================
+\begin{center}
+{\LARGE\bfseries Meeting Playbook: Prof.\ Steven Frankel}\par\vspace{4pt}
+{\large Learnable Gaussian Representations of Crypto Implied-Volatility Surfaces}\par\vspace{6pt}
+Aditya Singh \quad|\quad Sunday 18 October 2026, 10:00 Israel = 12:30 India \quad|\quad with Dhanush Shenoy
+\end{center}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=ink!3,colframe=ink!50,boxrule=0.5pt,arc=2pt,title=\textbf{The whole meeting in one paragraph},fonttitle=\bfseries,coltitle=ink,colbacktitle=ink!8]
+His paper showed that a turbulent velocity field can be compressed into a few learnable Gaussian blobs. The \emph{values} (velocity) survive compression, but the \emph{derivatives} (vorticity, enstrophy) degrade. Anisotropic (stretched, rotated) Gaussians fix this best. An option-implied volatility surface has exactly the same problem: prices are easy to fit, but what traders use (the risk-neutral density, local volatility, no-arbitrage) depends on its \emph{derivatives}. My proposal: represent crypto volatility surfaces with his anisotropic Gaussians, enforce no-arbitrage the way a PINN enforces physics, and then ask (i) how compression trades off against derivative fidelity, (ii) whether the number of Gaussians needed measures market stress, and (iii) whether tracking the Gaussians over time, like particles, forecasts the surface.
+\end{tcolorbox}
+
+\tableofcontents
+
+%=====================================================================
+\section{The one-picture story}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+  \node[fbox, text width=4.1cm] (his) {\textbf{His paper}\\ turbulent flow $\mathbf u(\mathbf x)$\\ $=\sum$ learnable Gaussians};
+  \node[fbox, text width=4.1cm, below=of his] (hisres) {velocity: accurate\\ \textcolor{badc}{enstrophy: degrades}\\ fix: \textbf{anisotropy}};
+  \node[mbox, text width=4.1cm, right=32mm of his] (mine) {\textbf{My proposal}\\ IV surface $w(k,\tau)$\\ $=$ baseline $+\sum$ Gaussians};
+  \node[mbox, text width=4.1cm, below=of mine] (mineres) {prices: easy\\ \textcolor{badc}{density, local vol: hard}\\ test: \textbf{anisotropy + no-arb loss}};
+  \draw[arr] (his) -- (hisres);
+  \draw[arr] (mine) -- (mineres);
+  \draw[arr, acc, dashed] (his.east) -- node[lab, above]{same\\representation} (mine.west);
+  \draw[arr, acc, dashed] (hisres.east) -- node[lab, above]{same\\failure mode} (mineres.west);
+  \node[abox, text width=11.6cm, below=10mm of $(hisres)!0.5!(mineres)$] (q) {\textbf{Three new questions only the market side can ask:}\\ RQ3: does \emph{complexity} (number of Gaussians) measure market stress?\quad RQ4: can tracked Gaussians forecast the surface?};
+  \draw[arr] (mineres.south) -- (mineres.south |- q.north);
+\end{tikzpicture}
+\caption{Left (blue): what his group found for turbulence. Right (orange): the same representation and failure mode in option markets. Bottom: what is new.}
+\end{figure}
+
+\begin{say}
+``What struck me in your paper is that velocity was easy but enstrophy was hard, and that anisotropy, not more Gaussians, was the fix. Option surfaces have exactly that structure: prices are easy, densities and local volatility are hard. I'd like to test whether your representation solves it.''
+\end{say}
+
+%=====================================================================
+\section{Options primer: just enough finance}
+
+\subsection{The objects}
+\begin{itemize}
+  \item A \textbf{call option} with strike $K$ and maturity $T$ pays $\max(S_T-K,0)$. Its market price, plugged into Black--Scholes, gives one number: the \textbf{implied volatility} $\sigma_{\text{imp}}(K,T)$.
+  \item Coordinates: \textbf{log-moneyness} $k=\log(K/F)$ ($F$ = forward price; $k=0$ is at the money) and time to maturity $\tau$.
+  \item \textbf{Total implied variance} $w(k,\tau)=\sigma_{\text{imp}}^2(k,\tau)\,\tau$. This is the ``field'' we model.
+  \item \textbf{Smile/skew}: $w$ as a function of $k$ at fixed $\tau$. \textbf{Term structure}: as a function of $\tau$ at fixed $k$. Together: the \textbf{surface}.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm,height=5.2cm, xlabel={log-moneyness $k$}, ylabel={implied vol $\sigma_{\text{imp}}$}, xmin=-0.8,xmax=0.8, ymin=0.4,ymax=1.1, title={\small Smiles at three maturities (illustrative)}, legend style={font=\scriptsize, draw=none, at={(0.5,0.98)}, anchor=north}, tick label style={font=\scriptsize}, label style={font=\small}]
+  \addplot[mkt, thick, domain=-0.8:0.8, samples=80] {0.55 + 0.35*(0.15*x + sqrt(x^2+0.02)) + 0.25*x^2};
+  \addlegendentry{$\tau=7$ days: steep}
+  \addplot[mkt!60, thick, dashed, domain=-0.8:0.8, samples=80] {0.55 + 0.2*(0.1*x + sqrt(x^2+0.05)) + 0.08*x^2};
+  \addlegendentry{$\tau=30$ days}
+  \addplot[mkt!35, thick, dotted, domain=-0.8:0.8, samples=80] {0.56 + 0.1*(0.05*x + sqrt(x^2+0.1))};
+  \addlegendentry{$\tau=180$ days: flat}
+\end{axis}
+\end{tikzpicture}\hspace{4mm}
+\begin{tikzpicture}[scale=0.9]
+  % schematic surface grid
+  \foreach \t in {0,...,5}{
+    \draw[mkt!70] plot[domain=-2:2, samples=30, smooth] ({\x + 0.45*\t}, {0.6*\t + 0.9 + (0.9-0.13*\t)*(\x*\x*0.35)});
+  }
+  \foreach \kk in {-2,-1,0,1,2}{
+    \draw[mkt!35] plot[variable=\tt, domain=0:5, samples=12, smooth] ({\kk + 0.45*\tt}, {0.6*\tt + 0.9 + (0.9-0.13*\tt)*(\kk*\kk*0.35)});
+  }
+  \draw[arr] (-2.4,0.3) -- (2.4,0.3) node[right, font=\scriptsize]{$k$};
+  \draw[arr] (-2.4,0.3) -- (-0.2,3.6) node[above, font=\scriptsize]{$\log\tau$};
+  \node[font=\scriptsize, align=center] at (1.3,5.1) {surface $w(k,\tau)$:\\ curved short end,\\ flat long end};
+\end{tikzpicture}
+\caption{Crypto surfaces are steep and skewed at short maturities and flat at long ones. The structure is \emph{elongated} along the $k$ direction near short $\tau$: the market's version of a vortex tube.}
+\end{figure}
+
+\subsection{Why the derivatives matter}
+Three standard facts. Each one depends on derivatives of $w$, not its values:
+\begin{enumerate}
+  \item \textbf{Risk-neutral density} (Breeden--Litzenberger 1978): $\;q(K)=e^{r\tau}\,\partial^2 C/\partial K^2$. A noisy second derivative means a density with negative probabilities.
+  \item \textbf{No butterfly arbitrage} (Durrleman): with $w'=\partial_k w$, $w''=\partial_{kk}w$,
+  \[ g(k)=\Big(1-\frac{k\,w'}{2w}\Big)^2-\frac{w'^2}{4}\Big(\frac1w+\frac14\Big)+\frac{w''}{2}\;\ge0 . \]
+  \item \textbf{No calendar arbitrage}: $\partial_\tau w\ge0$. \textbf{Dupire local volatility}: $\sigma_{\text{loc}}^2=\partial_\tau w/g(k)$, which blows up wherever $g$ is near zero.
+\end{enumerate}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig_values_vs_derivs.pdf}
+\caption{\textbf{Synthetic illustration} (an SVI smile with 1\% quote noise, not real data; script \texttt{make\_fig\_values\_vs\_derivs.py}). Twenty-five narrow round Gaussians reproduce the quotes exactly (0.00 vol-point error), but $g(k)<0$ on 8\% of strikes, so the implied density is negative there. Four wide Gaussians miss the quotes by only 0.54 vol points and keep $g>0$ everywhere. Matching the values says nothing about the derivatives. This is the market version of ``velocity accurate, enstrophy wrong''.}
+\end{figure}
+
+\subsection{The standard baseline: SVI and SSVI}
+Raw SVI (Gatheral): $w(k)=a+b\big(\rho(k-m)+\sqrt{(k-m)^2+\sigma^2}\big)$, five parameters per maturity. SSVI (Gatheral--Jacquier 2014) ties maturities together and has known no-arbitrage conditions. It is smooth and safe but \emph{rigid}: it cannot represent local bumps (event risk, a crowded strike). In the proposal SSVI is the baseline $w_0$, and the Gaussians add the local structure on top.
+
+%=====================================================================
+\section{His paper in five lines}
+Shenoy and Frankel (2026), \emph{Computers \& Fluids} 318, 107202.
+\begin{itemize}
+  \item $\mathbf u(\mathbf x)\approx\sum_i \mathbf a_i\exp\!\big(-\tfrac12(\mathbf x-\boldsymbol\mu_i)^\top\Sigma_i^{-1}(\mathbf x-\boldsymbol\mu_i)\big)$: learnable centres, amplitudes and shapes. Continuous, grid-free, analytic derivatives.
+  \item Test case: the 3D \textbf{Taylor--Green vortex}, which starts smooth and breaks down into turbulence.
+  \item Isotropic Gaussians: compression $>10^3$--$10^4$ with accurate velocity, but \textbf{enstrophy degrades}, because small scales are lost.
+  \item Of the fixes (adaptive placement, multi-resolution, anisotropy), \textbf{anisotropic} Gaussians help most. A compact Beta basis helps enstrophy sometimes but creates local artefacts.
+  \item Conclusion: the bottleneck is \emph{geometric expressiveness, not parameter count}.
+\end{itemize}
+Related idea he will know: \textbf{3D Gaussian splatting} (Kerbl et al.\ 2023), the graphics method that made learnable anisotropic Gaussians popular.
+
+%=====================================================================
+\section{The analogies, one by one}
+Each box gives the turbulence side (blue), the market side (orange), and what to say. Section~\ref{sec:breaks} lists where the analogy breaks; say it before he does.
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 1 \quad Field $\leftrightarrow$ surface}
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[font=\small\bfseries, flow] at (2.1,3.3) {velocity field $\mathbf u(\mathbf x)$};
+    \draw[flow!40] (0,0) rectangle (4.2,3);
+    \foreach \i in {0,...,5}{ \foreach \j in {0,...,3}{
+      \pgfmathsetmacro{\x}{0.35+0.7*\i} \pgfmathsetmacro{\y}{0.35+0.75*\j}
+      \pgfmathsetmacro{\u}{0.28*sin(100*\y)} \pgfmathsetmacro{\v}{-0.28*cos(100*\x)}
+      \draw[-{Stealth[length=1.3mm]}, flow] (\x,\y) -- ++(\u,\v);
+    }}
+    \node[font=\scriptsize] at (2.1,-0.3) {space $\mathbf x=(x,y,z)$};
+  \end{scope}
+  \draw[arr, acc, dashed] (4.5,1.5) -- node[lab, above]{same math} (6.0,1.5);
+  \begin{scope}[xshift=6.3cm]
+    \node[font=\small\bfseries, mkt] at (2.1,3.3) {variance surface $w(k,\tau)$};
+    \draw[mkt!40] (0,0) rectangle (4.2,3);
+    \foreach \lev/\op in {0.15/100,0.35/75,0.6/55,0.9/35}{
+      \draw[mkt!\op, thick] plot[domain=0.2:4.0, samples=40, smooth] (\x, {0.25 + 4*\lev*(1/(0.6+0.5*(\x-1.6)^2))*0.25 + 0.55*\lev*4*0.25});
+    }
+    \node[font=\scriptsize] at (2.1,-0.3) {$(k,\ \log\tau)$};
+  \end{scope}
+\end{tikzpicture}
+
+\raggedright
+Both are smooth \emph{fields} over a continuous domain that we only observe at scattered points: probes and grid cells in the flow, option quotes on the market. The Gaussian representation does not care which.
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 2 \quad Vorticity and enstrophy $\leftrightarrow$ density and local volatility}
+\centering
+\begin{tikzpicture}[node distance=2mm]
+  \matrix[row sep=2.5mm, column sep=6mm] {
+    \node[lab, font=\scriptsize\bfseries]{level}; & \node[lab, font=\scriptsize\bfseries, flow]{turbulence}; & \node[lab, font=\scriptsize\bfseries, mkt]{option surface}; & \node[lab, font=\scriptsize\bfseries]{after compression}; \\
+    \node[box, fill=okc!10, text width=2.1cm]{values}; & \node[fbox, text width=3.1cm]{velocity $\mathbf u$}; & \node[mbox, text width=3.4cm]{implied vol / prices}; & \node[lab, okc]{survives}; \\
+    \node[box, fill=yellow!15, text width=2.1cm]{1st derivatives}; & \node[fbox, text width=3.1cm]{vorticity $\boldsymbol\omega=\nabla\times\mathbf u$}; & \node[mbox, text width=3.4cm]{$\partial_\tau w$ (calendar), delta, vega}; & \node[lab, black!70]{partly}; \\
+    \node[box, fill=badc!10, text width=2.1cm]{2nd order}; & \node[fbox, text width=3.1cm]{enstrophy $\tfrac12\langle|\boldsymbol\omega|^2\rangle$}; & \node[mbox, text width=3.4cm]{density, $g(k)$, local vol, gamma}; & \node[lab, badc]{degrades}; \\
+  };
+\end{tikzpicture}
+
+\raggedright
+Moving down the ladder, each level amplifies small-scale error. Compression throws away exactly the small scales. That is why the bottom row breaks in both fields, and why the proposal's diagnostics (Section~\ref{sec:diag}) are organised by this ladder.
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 3 \quad Elongated vortex tubes $\leftrightarrow$ steep short-dated skew (why anisotropy)}
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \node[font=\scriptsize\bfseries] at (1.9,3.0) {isotropic: $\Sigma=s^2 I$};
+    \draw[black!30] (0,0) rectangle (3.8,2.7);
+    \draw[mkt, very thick, dashed] plot[smooth] coordinates {(0.2,2.4) (1.2,1.7) (2.4,0.9) (3.6,0.3)};
+    \foreach \p in {(0.45,2.2),(0.95,1.85),(1.45,1.5),(1.95,1.2),(2.45,0.9),(2.95,0.6),(3.4,0.38)}{
+      \draw[acc, fill=acc!20, fill opacity=0.6] \p circle (0.27);
+    }
+    \node[font=\scriptsize] at (1.9,-0.3) {7 round blobs};
+  \end{scope}
+  \begin{scope}[xshift=4.6cm]
+    \node[font=\scriptsize\bfseries] at (1.9,3.0) {anisotropic: $\Sigma=LL^\top$};
+    \draw[black!30] (0,0) rectangle (3.8,2.7);
+    \draw[mkt, very thick, dashed] plot[smooth] coordinates {(0.2,2.4) (1.2,1.7) (2.4,0.9) (3.6,0.3)};
+    \draw[acc, fill=acc!20, fill opacity=0.6, rotate around={-35:(1.1,1.78)}] (1.1,1.78) ellipse (1.0 and 0.2);
+    \draw[acc, fill=acc!20, fill opacity=0.6, rotate around={-30:(2.8,0.68)}] (2.8,0.68) ellipse (0.95 and 0.2);
+    \node[font=\scriptsize] at (1.9,-0.3) {2 stretched, rotated blobs};
+  \end{scope}
+  \begin{scope}[xshift=9.4cm]
+    \node[font=\scriptsize\bfseries, flow] at (1.6,3.0) {in a flow: vortex tube};
+    \draw[flow, line width=3.5pt, opacity=0.35] plot[smooth] coordinates {(0.1,0.4) (1.0,1.2) (2.0,1.6) (3.1,2.5)};
+    \foreach \t in {0.15,0.4,0.65,0.9}{
+      \draw[flow, -{Stealth[length=1.2mm]}] ($(0.1,0.4)!\t!(3.1,2.5)+(0.25,-0.15)$) arc (-40:250:0.22 and 0.12);
+    }
+  \end{scope}
+\end{tikzpicture}
+
+\raggedright
+A ridge in $(k,\log\tau)$, like the steep short-dated skew, is covered by a few stretched Gaussians or by many round ones. His result (anisotropy beat adding more Gaussians) predicts the same for option surfaces. \textbf{This is research question 1, and the first prototype tests it directly.}
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 4 \quad Navier--Stokes residual in a PINN $\leftrightarrow$ no-arbitrage penalties}
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[abox, text width=2.7cm] (theta) {Gaussian parameters\\ $\{a_i,\mu_i,L_i\}$};
+  \node[abox, right=of theta, text width=2.4cm] (w) {$w(k,\tau)$ and exact $w',w'',\partial_\tau w$};
+  \node[mbox, right=12mm of w, yshift=11mm, text width=3.4cm] (fit) {fit: $\sum\omega_j(\sigma^{\text{mod}}_j-\sigma^{\text{mkt}}_j)^2$ at quotes};
+  \node[mbox, right=12mm of w, text width=3.4cm] (but) {$\lambda_1\sum[-g(k)]_+^2$ on a dense grid};
+  \node[mbox, right=12mm of w, yshift=-11mm, text width=3.4cm] (cal) {$\lambda_2\sum[-\partial_\tau w]_+^2$, $\lambda_3$ roughness};
+  \draw[arr] (theta) -- (w);
+  \draw[arr] (w.east) -- (fit.west); \draw[arr] (w.east) -- (but.west); \draw[arr] (w.east) -- (cal.west);
+  \node[box, right=8mm of but, text width=1.4cm] (L) {total loss $\mathcal L$};
+  \draw[arr] (fit.east) -- (L); \draw[arr] (but.east) -- (L); \draw[arr] (cal.east) -- (L);
+  \draw[arr, acc, dashed] (L.south) |- ++(0,-2.0) -| node[lab, pos=0.25, below]{gradient step (Adam, autograd)} (theta.south);
+  \node[fbox, below=13mm of w, xshift=10mm, text width=6.4cm, font=\scriptsize] {PINN for a flow: data loss $+\;\lambda\,\|\text{Navier--Stokes residual}\|^2$ at collocation points};
+\end{tikzpicture}
+
+\raggedright
+In a PINN, the governing equation is a soft penalty at collocation points, including places with no data. Here, the no-arbitrage inequalities play that role, checked on a dense $(k,\tau)$ grid including strikes with no quotes. $[x]_+=\max(x,0)$, so only violations are penalised.
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 5 \quad Taylor--Green breakdown $\leftrightarrow$ calm market to crash (complexity as stress)}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm,height=4.6cm, xlabel={time}, ylabel={degrees of freedom needed}, xmin=0,xmax=10, ymin=0,ymax=10, xtick=\empty, ytick=\empty, axis lines=left, label style={font=\small}, clip=false]
+  \addplot[flow, very thick, domain=0:10, samples=60] {1 + 7/(1+exp(-1.6*(x-4)))};
+  \addplot[mkt, very thick, dashed, domain=0:10, samples=120] {1.3 + 6.5*exp(-((x-6.5)^2)/0.35) + 0.6*exp(-((x-2.5)^2)/0.3)};
+  \node[font=\scriptsize, flow, align=center] at (axis cs:8.6,4.3) {Taylor--Green: smooth vortex $\to$\\ turbulence; more Gaussians needed};
+  \node[font=\scriptsize, mkt, align=center] at (axis cs:3.4,9.4) {crash (e.g.\ FTX, Nov 2022):\\ hypothesis: $N$ spikes};
+  \draw[-{Stealth}, mkt] (axis cs:4.8,9.0) -- (axis cs:6.1,7.7);
+\end{axis}
+\end{tikzpicture}
+
+\raggedright
+A flow needs more degrees of freedom as it becomes turbulent. \textbf{Research question 3}: is the smallest number of Gaussians that fits a surface to a fixed tolerance an ``effective complexity'' that rises in market stress, and does it lead or lag vol-of-vol? The market curve is a \emph{hypothesis}, not a result.
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 6 \quad Lagrangian particle tracking $\leftrightarrow$ tracking Gaussians day to day}
+\centering
+\begin{tikzpicture}
+  \draw[black!25] (0,0) rectangle (12,3.2);
+  \node[font=\scriptsize] at (6,-0.3) {$(k,\log\tau)$ plane: three daily snapshots overlaid};
+  \foreach \cx/\cy/\rx/\ry/\ang/\op/\d in {
+      2.0/2.2/0.8/0.18/-30/30/{day $t$},
+      4.6/1.9/1.0/0.2/-38/55/{day $t{+}1$},
+      7.6/1.4/1.35/0.24/-45/85/{day $t{+}2$}}{
+    \draw[acc, fill=acc!\op, fill opacity=0.5, rotate around={\ang:(\cx,\cy)}] (\cx,\cy) ellipse [x radius=\rx, y radius=\ry];
+    \node[font=\scriptsize, above] at (\cx,\cy+0.45) {\d};
+  }
+  \draw[arr, acc] (2.0,2.2) -- (4.6,1.9); \draw[arr, acc] (4.6,1.9) -- (7.6,1.4);
+  \node[font=\scriptsize, align=left, anchor=west] at (9.2,2.1) {centre drifts $\mu_i(t)$\\ shape stretches, rotates $L_i(t)$\\ amplitude grows $a_i(t)$};
+  \draw[mkt, thick] (0.6,0.5) circle (0.15); \node[font=\scriptsize, anchor=west] at (0.85,0.5) {a new Gaussian is born (event risk)};
+\end{tikzpicture}
+
+\raggedright
+Warm-start each day from yesterday's Gaussians and you get \emph{trajectories}, the way tracer particles reveal a flow. \textbf{Research question 4}: is this compact, interpretable state (drift, stretching, rotation, birth and death) forecastable?
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 7 \quad LES: resolved and subgrid scales $\leftrightarrow$ baseline plus Gaussians plus residual}
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[fbox, text width=3.0cm] (f1) {large eddies: resolved on the grid};
+  \node[fbox, right=of f1, text width=3.0cm] (f2) {structures captured by Gaussians};
+  \node[fbox, right=of f2, text width=3.0cm] (f3) {subgrid scales: modelled (Smagorinsky)};
+  \node[mbox, below=of f1, text width=3.0cm] (m1) {SSVI baseline $w_0$: global smile and term structure};
+  \node[mbox, below=of f2, text width=3.0cm] (m2) {Gaussians: local bumps, steep short end};
+  \node[mbox, below=of f3, text width=3.0cm] (m3) {residual: bid--ask noise, left unfitted};
+  \foreach \a/\b in {f1/m1,f2/m2,f3/m3}{\draw[acc, dashed, thick] (\a) -- (\b);}
+  \draw[arr] ($(f1.north west)+(0,0.25)$) -- node[lab, above]{large scale $\longrightarrow$ small scale} ($(f3.north east)+(0,0.25)$);
+\end{tikzpicture}
+
+\raggedright
+Decide what to resolve and what to model. The baseline carries the large scales, the Gaussians the structure that matters, and quote noise is deliberately \emph{not} fitted, because fitting it is what broke $g(k)$ in the synthetic figure.
+\end{analogy}
+
+%---------------------------------------------------------------------
+\begin{analogy}{Analogy 8 \quad Energy spectrum $\leftrightarrow$ error by strike scale}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm,height=4.6cm, xmode=log, ymode=log, xlabel={wavenumber $\kappa$}, ylabel={$E(\kappa)$}, xmin=1,xmax=200, ymin=1e-5, ymax=2, title={\small\color{flow} turbulence}, tick label style={font=\scriptsize}, label style={font=\small}, legend style={font=\scriptsize, draw=none, at={(0.02,0.02)}, anchor=south west}]
+  \addplot[flow, very thick, domain=1:200, samples=60] {x^(-5/3)};
+  \addlegendentry{true, $\kappa^{-5/3}$}
+  \addplot[flow!60, thick, dashed, domain=1:200, samples=60] {x^(-5/3)*exp(-(x/25)^2)};
+  \addlegendentry{compressed}
+\end{axis}
+\end{tikzpicture}\hspace{3mm}
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm,height=4.6cm, xmode=log, ymode=log, xlabel={strike scale (1/width in $k$)}, ylabel={residual power}, xmin=1,xmax=200, ymin=1e-5, ymax=2, title={\small\color{mkt} option surface (planned diagnostic)}, tick label style={font=\scriptsize}, label style={font=\small}, legend style={font=\scriptsize, draw=none, at={(0.02,0.02)}, anchor=south west}]
+  \addplot[mkt, very thick, domain=1:200, samples=60] {0.5*x^(-1.5)};
+  \addlegendentry{surface content}
+  \addplot[mkt!60, thick, dashed, domain=1:200, samples=60] {0.5*x^(-1.5)*exp(-(x/20)^2)};
+  \addlegendentry{what $N$ Gaussians keep}
+\end{axis}
+\end{tikzpicture}
+
+\raggedright
+Schematic curves, not data. His paper reads compression loss off the spectrum, as missing high wavenumbers. The proposal's ``scale content'' diagnostic does the same along $k$: which strike scales are lost as $N$ shrinks.
+\end{analogy}
+
+%---------------------------------------------------------------------
+\subsection{Where the analogy breaks (say this yourself)}\label{sec:breaks}
+\begin{warn}
+\begin{itemize}
+  \item \textbf{No conserved quantity.} Turbulence has an energy cascade governed by Navier--Stokes. An option surface has no conservation law; its ``physics'' is only the no-arbitrage \emph{inequalities}.
+  \item \textbf{Dimension.} His fields are 3D vectors; a surface is a 2D scalar. That makes the market problem \emph{easier}, which is good for a 5-month project.
+  \item \textbf{Old debate.} The markets--turbulence analogy goes back to Ghashghaie et al.\ (\emph{Nature} 1996) and was criticised by Mantegna and Stanley (1996), e.g.\ returns are nearly uncorrelated in time while velocities are not.
+  \item \textbf{My claim is narrower:} not ``markets are turbulent'', but ``the same representation faces the same derivative-fidelity problem, and his fix may transfer''.
+\end{itemize}
+\end{warn}
+
+%=====================================================================
+\section{The proposal, explained}
+
+\subsection{The model}
+\[
+w(k,\tau)=w_0(k,\tau)+\sum_{i=1}^{N}a_i\exp\!\Big(-\tfrac12(x-\mu_i)^\top\Sigma_i^{-1}(x-\mu_i)\Big),\qquad x=(k,\log\tau),\quad \Sigma_i=L_iL_i^\top .
+\]
+\begin{itemize}
+  \item $L_i$ is lower-triangular, so $\Sigma_i$ is always a valid covariance; isotropic means $\Sigma_i=s_i^2I$.
+  \item $\log\tau$, not $\tau$, because short maturities vary fastest. It is the market's ``boundary layer'' and needs resolution.
+  \item All derivatives are closed-form: $\partial_k$ of a Gaussian is the Gaussian times a linear factor. So $g(k)$, the density and local vol come out exactly, with no finite differences of noisy quotes.
+\end{itemize}
+
+\subsection{Four research questions}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[abox, text width=3.3cm] (q1) {\textbf{RQ1} compression vs derivative fidelity\\ \scriptsize iso vs aniso vs multi-res};
+  \node[abox, right=of q1, text width=3.3cm] (q2) {\textbf{RQ2} arbitrage-free fitting\\ \scriptsize vs SSVI and neural smoothers};
+  \node[abox, right=of q2, text width=3.3cm] (q3) {\textbf{RQ3} complexity as a stress indicator\\ \scriptsize $N$ needed vs vol-of-vol};
+  \node[abox, below=of q3, text width=3.3cm] (q4) {\textbf{RQ4} Lagrangian dynamics\\ \scriptsize track and forecast Gaussians};
+  \node[fbox, below=of q1, text width=3.3cm] (s1) {\scriptsize his paper's core result, transferred};
+  \node[box, fill=black!4, below=of q2, text width=3.3cm] (s2) {\scriptsize standard finance benchmark};
+  \draw[arr] (q1) -- (q2); \draw[arr] (q2) -- (q3); \draw[arr] (q3) -- (q4);
+  \draw[dashed] (q1) -- (s1); \draw[dashed] (q2) -- (s2);
+  \node[mbox, below=of q4, text width=3.3cm] (pw) {\scriptsize my $p^*(h)$ work: structure changes when vol-of-vol spikes};
+  \draw[dashed] (q3.east) to[bend left=40] (pw.east);
+\end{tikzpicture}
+\caption{RQ1--2 build and validate the representation (low risk). RQ3--4 are where new findings could come from (higher risk, higher payoff).}
+\end{figure}
+
+\subsection{Diagnostics, organised by the ladder}\label{sec:diag}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Level & Measures & Turbulence analogue \\
+\midrule
+Values & vega-weighted IV error in sample and on held-out strikes; share of fits inside the bid--ask spread & velocity error \\
+1st derivatives & calendar violations ($\partial_\tau w<0$); delta and vega stability & vorticity \\
+2nd derivatives & butterfly violations ($g<0$); negative density mass; local-vol roughness; gamma stability & enstrophy \\
+Scale content & residual spectrum along $k$ & energy spectrum \\
+Practical & compression ratio; fit time; day-to-day parameter stability & compression ratio \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{First prototype (offer this in the meeting)}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[mbox, text width=2.3cm] (d) {Deribit public API\\ \scriptsize BTC chains, hourly};
+  \node[box, right=of d, text width=2.2cm] (c) {clean\\ \scriptsize mid IV, spreads, forward};
+  \node[box, right=of c, text width=2.2cm] (s) {SSVI baseline\\ \scriptsize per snapshot};
+  \node[abox, right=of s, text width=2.6cm] (gfit) {Gaussians\\ \scriptsize $N=5,10,20,40$; iso vs aniso};
+  \node[box, right=of gfit, text width=2.4cm, fill=okc!8] (fig) {\textbf{one figure}\\ \scriptsize error and \#$\{g<0\}$ vs $N$};
+  \draw[arr] (d)--(c); \draw[arr] (c)--(s); \draw[arr] (s)--(gfit); \draw[arr] (gfit)--(fig);
+\end{tikzpicture}
+\caption{If anisotropic curves reach the same error and fewer violations at smaller $N$, the core hypothesis has its first evidence. Realistic in about two weeks.}
+\end{figure}
+
+\subsection{Five-month plan (January--May 2027, on-site)}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.5cm,y=0.55cm]
+  \foreach \m [count=\i from 0] in {Jan,Feb,Mar,Apr,May}{ \node[font=\scriptsize] at (\i+0.5,0.6) {\m}; \draw[black!15] (\i,0.2) -- (\i,-5.6); }
+  \draw[black!15] (5,0.2) -- (5,-5.6);
+  \foreach \y/\s/\e/\t/\c in {
+     -0.5/0/1/{data pipeline, SSVI and kernel baselines, diagnostics}/black!40,
+     -1.5/1/2/{iso and aniso Gaussians + arbitrage loss (RQ1--2)}/acc,
+     -2.5/2/3/{adaptive, multi-resolution; neural benchmarks}/acc!70,
+     -3.5/3/4/{complexity in calm vs stress; tracking (RQ3)}/mkt,
+     -4.5/4/5/{forecasting Gaussians (RQ4); paper and code}/mkt!70}{
+    \fill[\c, opacity=0.8, rounded corners=2pt] (\s+0.03,\y-0.35) rectangle (\e-0.03,\y+0.35);
+    \node[font=\scriptsize, anchor=west] at (5.1,\y) {\t};
+  }
+\end{tikzpicture}
+\caption{Outputs: a paper, an open-source Gaussian-surface library with derivative diagnostics, and a benchmark of crypto surface snapshots.}
+\end{figure}
+
+%=====================================================================
+\section{How my earlier work connects (keep it short)}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=8cm,height=5cm, xmode=log, xlabel={horizon $h$ (days)}, ylabel={mean $p^*$}, xmin=0.8,xmax=40, ymin=0.5,ymax=1.0, xtick={1,3,7,14,30}, xticklabels={1,3,7,14,30}, tick label style={font=\scriptsize}, label style={font=\small}, legend style={font=\scriptsize, draw=none, at={(0.02,0.02)}, anchor=south west}]
+  \addplot[only marks, mark=*, mkt] coordinates {(1,0.912) (3,0.865) (7,0.759) (14,0.701) (30,0.568)};
+  \addlegendentry{mean daily $p^*$ (BTC)}
+  \addplot[acc, thick, domain=1:30, samples=50] {0.946*x^(-0.126)};
+  \addlegendentry{$0.946\,h^{-0.126}$, all 19{,}225 points}
+\end{axis}
+\end{tikzpicture}
+\caption{The best power of absolute returns for tracking future BTC volatility falls with the horizon. On individual days $R^2\approx0.06$: most variation is a regime-driven level. The decline is significant (year-block bootstrap 90\% CI for the exponent $[-0.29,-0.04]$).}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{$p^*(h)$ (realised volatility, BTC):} volatility has scale-dependent structure, and it breaks down when vol-of-vol spikes (Cohen's $d=0.95$). This motivates RQ3: does the \emph{implied} surface's structure also change in stress?
+  \item \textbf{Network log-ARCH (23 coins):} spillover $\rho\approx0.77$; it behaves mostly like one common market factor. So BTC and ETH surfaces should move together, which can be used in RQ4.
+  \item \textbf{ML paper:} co-first author, \emph{Direct Suppression Is Not Unlearning: Reference-Calibrated Audits for Vision-Language Models}, under review at ACL Rolling Review. Shows I can run rigorous ML evaluation.
+\end{itemize}
+
+\begin{warn}
+\begin{itemize}
+  \item The outline you sent quotes $0.960\,h^{-0.136}$ (fit on 5 averages). If asked, give the all-points fit $0.95\,h^{-0.13}$ and say $R^2$ is about 0.06 on daily values.
+  \item Only BTC shows the law clearly in the main study. Don't claim a forecasting winner: the old comparison had a $\sqrt h$ scaling error.
+  \item The outline also mentions Sharpe 1.42. Its code is not in this project. Raise it only if you can explain strategy, data, costs and test period in 30 seconds.
+\end{itemize}
+\end{warn}
+
+%=====================================================================
+\newpage
+\section{Running the meeting}
+
+\subsection{Suggested flow (about 45 minutes)}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.34cm]
+  \foreach \s/\e/\t/\c in {0/3/{intro}/black!35, 3/8/{2-min pitch}/acc, 8/22/{proposal + analogies; his view}/mkt, 22/32/{his questions}/flow, 32/40/{funding, logistics}/okc, 40/45/{next steps}/black!50}{
+    \fill[\c, opacity=0.8] (\s,0) rectangle (\e,0.6);
+    \node[font=\tiny, align=center, text width=(\e-\s)*0.34cm] at ({(\s+\e)/2},-0.45) {\t};
+    \node[font=\tiny] at (\s,0.9) {\s'};
+  }
+  \node[font=\tiny] at (45,0.9) {45'};
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Two-minute pitch (practise aloud three times)}
+\textit{``Thank you for rescheduling, and sorry about the mix-up on Thursday. Briefly: I'm a final-year CS student at BITS Pilani. My research is on measuring crypto volatility. For Bitcoin I found that the best power of absolute returns for tracking future volatility falls with the horizon, and that this structure breaks down when volatility itself becomes unstable. I also applied a network volatility model to 23 cryptocurrencies and found that spillovers act mostly like one common market factor. And I'm co-first author of an ML paper under review at ACL.}
+
+\textit{When I read your Gaussian-field paper, I saw the same problem in option markets. A volatility surface can fit prices well while its derivatives (the implied density, local volatility, no-arbitrage) come out badly, just like enstrophy in your flows. So I propose representing crypto volatility surfaces with your anisotropic Gaussians, with no-arbitrage as physics-informed losses; then asking whether the number of Gaussians needed measures market stress, and tracking them over time like particles. I haven't built it yet, but I can have a first prototype on Deribit data within about two weeks. I'd value your view on whether this fits the funding you mentioned.''}
+
+\subsection{Questions he or Dhanush may ask}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X@{}}
+\toprule
+Question & Short answer \\
+\midrule
+Why Gaussians, not a neural net? & Exact closed-form derivatives, interpretable parameters, compact, fast GPU refits, and your anisotropy result gives a testable prediction. A neural smoother is a benchmark. \\
+How do you enforce no-arbitrage? & Soft penalties on $g<0$ and $\partial_\tau w<0$ on collocation points, as PINN residuals; then I \emph{count} the remaining violations. \\
+Sparse quotes in the wings? & Bid--ask weighting; SSVI baseline carries the wings; evaluate on held-out strikes. \\
+How do you define complexity? & Smallest $N$ reaching a fixed error and arbitrage tolerance, or a sparsity penalty that switches Gaussians off. \\
+What data? & Deribit public API now; vendor history (Terra--Luna, FTX, ETF approval) under funding. \\
+How would you initialise? & Place Gaussians where SSVI residuals are largest (adaptive placement, as in your paper); warm-start from the previous snapshot. \\
+Is the turbulence link real? & It's an analogy in representation and failure mode, not an identity; I know the Mantegna--Stanley critique. \\
+What can you finish in 5 months? & RQ1--2 for sure, RQ3 likely, RQ4 as a first result; paper and code. \\
+Dhanush: which code would you reuse? & Ask him what his Gaussian code supports (anisotropic $\Sigma$, adaptive placement); I'd adapt it from 3D vector fields to a 2D scalar surface. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Questions to ask (pick three or four)}
+\begin{enumerate}
+  \item What is the funding source, and what does it want to see: a paper, software, a particular market?
+  \item Which part of the proposal interests you most, and what would you change?
+  \item Would it cover travel and living costs for an on-site stay from January to May 2027?
+  \item Would I work with Dhanush on the Gaussian code? Is there a codebase I could start from?
+  \item What would be the most useful thing for me to send you next, and by when?
+\end{enumerate}
+
+\subsection{Etiquette}
+\begin{itemize}
+  \item Israeli academic style is direct (\emph{dugri}): short, concrete answers; ``I don't know yet, I'll check'' is respected; don't over-sell.
+  \item Join 3--5 minutes early, camera on, headphones, quiet room. Have the outline PDF and this document open for screen-sharing.
+  \item Let him talk. Take notes. Keep away from politics.
+  \item Close by summarising: ``So I will (1) \dots, (2) \dots by [date].'' Send a thank-you email within 24 hours with those next steps.
+\end{itemize}
+
+%=====================================================================
+\newpage
+\section*{Last-minute card}
+\addcontentsline{toc}{section}{Last-minute card}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Core analogy & velocity : enstrophy :: prices : density / local vol \\
+His fix & anisotropic Gaussians; geometry, not parameter count \\
+My model & $w=w_0+\sum a_i\exp(-\tfrac12(x-\mu_i)^\top\Sigma_i^{-1}(x-\mu_i))$, $x=(k,\log\tau)$ \\
+Physics loss & $[-g(k)]_+^2$, $[-\partial_\tau w]_+^2$, local-vol roughness on a collocation grid \\
+New questions & complexity $N$ as stress indicator (RQ3); Lagrangian tracking (RQ4) \\
+First deliverable & Deribit prototype: error and \#$\{g<0\}$ vs $N$, iso vs aniso, in about 2 weeks \\
+My results & BTC $p^*\approx0.95\,h^{-0.13}$ ($R^2\approx0.06$ daily); vol-of-vol $d=0.95$; network $\rho\approx0.77$ \\
+Paper & co-first author, under review at ACL Rolling Review \\
+Analogy limits & no conservation law; 2D scalar vs 3D vector; Mantegna--Stanley critique \\
+Don't & claim a forecasting winner; say ``R$^2$ = 0.91''; say ETH/SOL follow the law; politics \\
+Close & summarise next steps with a date; thank-you email within 24 h \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{6pt}
+{\small\textbf{References.}
+Shenoy, D.\ V.\ and Frankel, S.\ H.\ (2026). Gaussian field representations for turbulent flow. \emph{Computers \& Fluids} 318, 107202. \;
+Breeden, D.\ and Litzenberger, R.\ (1978). \emph{J.\ Business} 51, 621--651. \;
+Dupire, B.\ (1994). Pricing with a smile. \emph{Risk} 7, 18--20. \;
+Gatheral, J.\ and Jacquier, A.\ (2014). Arbitrage-free SVI volatility surfaces. \emph{Quantitative Finance} 14, 59--71. \;
+Raissi, M., Perdikaris, P.\ and Karniadakis, G.\ (2019). Physics-informed neural networks. \emph{J.\ Comput.\ Phys.} 378, 686--707. \;
+Kerbl, B.\ et al.\ (2023). 3D Gaussian splatting. \emph{ACM Trans.\ Graphics} 42(4). \;
+Ackerer, D., Tagasovska, N.\ and Vatter, T.\ (2020). Deep smoothing of the implied volatility surface. \emph{NeurIPS}. \;
+Ghashghaie, S.\ et al.\ (1996). \emph{Nature} 381, 767--770. \;
+Mantegna, R.\ and Stanley, H.\ E.\ (1996). \emph{Nature} 383, 587--588. \;
+Mattera, R.\ and Otto, P.\ (2023). Network log-ARCH models. arXiv:2303.11064.}
+
+\end{document}

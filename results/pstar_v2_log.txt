@@ -1,0 +1,51 @@
+btc 2015 assets=1 edge=1.00 spread=0.042 bag p*(1,7,30) = [0.11 0.07 0.13] slopeCI [-5.56  5.7 ]
+btc 2016 assets=1 edge=1.00 spread=0.095 bag p*(1,7,30) = [0.18 0.1  0.03] slopeCI [-5.14  1.43]
+btc 2017 assets=1 edge=0.67 spread=0.125 bag p*(1,7,30) = [1.15 0.14 0.05] slopeCI [-5.7   1.86]
+btc 2018 assets=1 edge=0.93 spread=0.136 bag p*(1,7,30) = [3.68 5.38 4.95] slopeCI [-0.14  4.  ]
+pooled 2018 assets=2 edge=0.50 spread=0.106 bag p*(1,7,30) = [5.86 4.98 4.4 ] slopeCI [-2.29  0.  ]
+btc 2019 assets=1 edge=0.43 spread=0.285 bag p*(1,7,30) = [3.37 4.91 5.58] slopeCI [0.   1.57]
+pooled 2019 assets=2 edge=0.57 spread=0.179 bag p*(1,7,30) = [2.56 4.35 4.83] slopeCI [-0.71  4.71]
+btc 2020 assets=1 edge=1.00 spread=0.215 bag p*(1,7,30) = [0.13 0.17 0.06] slopeCI [-4.28  4.71]
+pooled 2020 assets=2 edge=1.00 spread=0.192 bag p*(1,7,30) = [0.06 0.08 0.04] slopeCI [-4.28  3.73]
+btc 2021 assets=1 edge=1.00 spread=0.226 bag p*(1,7,30) = [4.93 5.86 5.7 ] slopeCI [-0.29  1.28]
+pooled 2021 assets=3 edge=0.00 spread=0.073 bag p*(1,7,30) = [3.25 3.03 1.56] slopeCI [-2.34  1.43]
+btc 2022 assets=1 edge=0.00 spread=0.600 bag p*(1,7,30) = [0.3  0.12 0.07] slopeCI [-4.42  3.14]
+pooled 2022 assets=3 edge=0.17 spread=0.199 bag p*(1,7,30) = [0.41 0.2  0.13] slopeCI [-5.7   5.28]
+btc 2023 assets=1 edge=0.47 spread=0.071 bag p*(1,7,30) = [2.27 4.37 3.5 ] slopeCI [-0.43  1.71]
+pooled 2023 assets=3 edge=0.03 spread=0.023 bag p*(1,7,30) = [0.88 2.94 2.14] slopeCI [-3.29  4.85]
+btc 2024 assets=1 edge=0.03 spread=0.050 bag p*(1,7,30) = [3.69 1.89 1.63] slopeCI [-5.42  3.28]
+pooled 2024 assets=3 edge=0.37 spread=0.037 bag p*(1,7,30) = [0.43 1.15 2.5 ] slopeCI [-2.14  5.7 ]
+btc 2025 assets=1 edge=1.00 spread=0.092 bag p*(1,7,30) = [0.56 0.25 1.29] slopeCI [-5.7  5.7]
+pooled 2025 assets=3 edge=0.87 spread=0.188 bag p*(1,7,30) = [0.06 0.04 0.06] slopeCI [-5.7   3.18]
+btc 2026 assets=1 edge=1.00 spread=0.159 bag p*(1,7,30) = [1.86 1.32 3.73] slopeCI [-0.86  5.7 ]
+pooled 2026 assets=3 edge=0.50 spread=0.043 bag p*(1,7,30) = [2.57 1.77 3.04] slopeCI [-1.57  2.  ]
+full btc {"dates": ["2015-05-28", "2026-08-14"], "h1": [1.1824722922042734, 0.02, 6.0], "h3": [0.7061893109744894, 0.11031083482073416, 6.0], "h7": [0.8144213892548612, 0.1951328091630012, 6.0], "h14": [1.0238672730810505, 0.3980800870167454, 6.0], "h30": [1.1081887035869373, 0.459090689231043, 6.0], "edge_share": 0.0, "slope_ci_log_p30_minus_p1": [-2.138918427996075, 3.1406452251075714], "loss_spread": 0.07302767504361996}
+full pooled {"dates": ["2020-12-19", "2026-08-14"], "h1": [0.39978665629459764, 0.0711523870961558, 0.9399112387528914], "h3": [0.4670139449791869, 0.1698049968923679, 0.9399112387528914], "h7": [0.5286974747099106, 0.1472388561223324, 1.0839640376106452], "h14": [0.5597298247814393, 0.04605841400094743, 1.254559045586047], "h30": [0.25026188506296554, 0.02, 0.9399112387528914], "edge_share": 0.0, "slope_ci_log_p30_minus_p1": [-3.2796749229273154, 1.2869159208443064], "loss_spread": 0.13532988589815775}
+
+== btc ==
+                       overlap  full_years  n_years  log_mae  regret_pct
+method                                                                  
+powerlaw_cov_kurt        0.783           6        8    1.877       7.444
+published_0.95h^-0.13    0.667           5        8    1.516       9.309
+powerlaw_cov_vol         0.617           3        8    2.181       9.557
+powerlaw_expanding       0.658           5        8    1.758       9.723
+constant                 0.658           5        8    1.744       9.755
+powerlaw_cov_persist     0.562           4        8    2.035      10.874
+powerlaw_cov_volvol      0.650           4        8    2.157      11.443
+expfloor_expanding       0.625           4        8    1.319      11.556
+powerlaw_last2y          0.633           4        8    1.783      11.595
+naive_last_year          0.617           4        8    2.224      16.353
+
+== pooled ==
+                       overlap  full_years  n_years  log_mae  regret_pct
+method                                                                  
+published_0.95h^-0.13    1.000           7        7    1.424       3.219
+powerlaw_cov_kurt        0.910           4        7    2.185       5.849
+powerlaw_cov_vol         0.919           5        7    2.647       6.324
+powerlaw_cov_volvol      0.914           4        7    2.298       6.339
+powerlaw_cov_persist     0.976           6        7    1.873       6.418
+powerlaw_expanding       0.976           6        7    1.693       6.445
+constant                 0.976           6        7    1.683       6.448
+powerlaw_last2y          0.948           5        7    1.898       6.770
+naive_last_year          0.876           4        7    2.778       8.662
+expfloor_expanding       0.976           6        7    1.722       8.838

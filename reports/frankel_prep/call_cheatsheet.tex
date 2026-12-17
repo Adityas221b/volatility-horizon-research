@@ -1,0 +1,84 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,left=0.7in,right=0.7in,top=0.55in,bottom=0.55in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\setlist[itemize]{leftmargin=1.1em, itemsep=1pt, parsep=0pt, topsep=1pt}
+\setlist[enumerate]{leftmargin=1.4em, itemsep=1pt, parsep=0pt, topsep=1pt}
+\titleformat{\section}{\normalsize\bfseries\color{blue!50!black}}{}{0em}{}[\vspace{-0.7em}\rule{\textwidth}{0.3pt}]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Call with Prof.\ Steven Frankel (Technion) --- Cheat Sheet}\\[1pt]
+{\small Proposed: Thursday 15 October 2026, 10:00 Israel = 12:30 India (until he confirms) \quad|\quad Zoom}
+\end{center}
+
+\section{Who he is (know this cold)}
+\begin{itemize}
+  \item Rosenblatt Professor, Faculty of Mechanical Engineering, Technion (Haifa). Runs the CFD Lab (cfdlab.net.technion.ac.il).
+  \item Field: computational fluid dynamics --- turbulence, large eddy simulation (LES), subgrid-scale models, combustion, aeroacoustics, high-order methods; recently ML for flows (Gaussian field representations, physics-informed neural networks, particle tracking).
+  \item The arXiv option-pricing paper you emailed about was a \emph{student project from his ML class}. Do not treat him as a finance specialist; treat him as a strong applied mathematician/ML person who now has a funding lead in ML for financial markets and crypto.
+  \item His newest paper (Shenoy \& Frankel, \emph{Computers \& Fluids} 2026): turbulent velocity fields written as a sum of learnable Gaussian blobs. Compression $>10^3$--$10^4$ with accurate velocity, but \textbf{derivative quantities (vorticity, enstrophy) degrade}; \textbf{anisotropic} (stretched, rotated) Gaussians fix this best; the limit is geometric expressiveness, not parameter count.
+\end{itemize}
+
+\section{Your 2-minute pitch (practise aloud 3 times)}
+\textit{``Thank you for making time. Briefly about me: I am a final-year CS student at BITS Pilani. My main research is on how to measure crypto volatility. I found that for Bitcoin, the best power of absolute returns for tracking future volatility falls with the forecast horizon, and this relationship breaks down exactly when volatility itself becomes unstable. I then applied a network volatility model to 23 cryptocurrencies and found spillovers act mostly like one common market factor. I am also co-first author of an ML paper under review at ACL.\\[2pt]
+When I read your Gaussian-field paper, I saw the same problem in option markets: a volatility surface can fit prices well, but its derivatives --- the implied probability distribution, local volatility, no-arbitrage conditions --- come out badly, just like enstrophy in your flows. So I propose representing crypto volatility surfaces with learnable anisotropic Gaussians, with no-arbitrage as physics-informed losses; then asking whether the number of Gaussians needed measures market stress, and tracking them over time like particles. I haven't built it yet --- it's a proposal --- but I can build a first prototype quickly. I'd love your view on whether this is the right direction for the funding you mentioned.''}
+
+\section{Six facts you must be able to state exactly}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+$p^*(h)\approx0.95\,h^{-0.13}$ & BTC; fitted on all 19{,}225 daily values ($R^2=0.06$; within-day $R^2=0.18$; 90\% CI for exponent $[-0.29,-0.04]$). Same shape as the old 5-average fit ($0.960\,h^{-0.136}$). A tendency, not a precise law; exponent depends on window. \\
+Vol-of-vol & Departures from the law: vol-of-vol 0.0089 vs 0.0048, Cohen's $d=0.95$. \\
+Multi-asset & 27 assets: exponent negative in 61\%, significantly in 39\%; S\&P 500 and gold flat. BTC (purged re-estimate) $b=-0.134$ [$-0.21,-0.07$]. \\
+Network model & 23 coins, 2020--2026: $\rho\approx0.77$; MAFE $-0.5\%$, QLIKE $-1.7\%$ vs independent models; significantly better for up to 12/23 coins, never worse. \\
+Common factor & Uniform network $\approx$ data-driven networks; after removing the market factor, local links $\rho_{\text{local}}=0.42$ (s.e.\ 0.11): XRP--XLM, AAVE--UNI, BCH--LTC--ETC. No forecast gain yet. \\
+ML paper & Co-first author, \emph{Direct Suppression Is Not Unlearning: Reference-Calibrated Audits for VLMs}, under review at ACL Rolling Review. \\
+\bottomrule
+\end{tabularx}
+
+\section{Do not say}
+\begin{itemize}
+  \item ``R$^2$ = 0.92'' as if it were a strong fit --- it is across only 5 averages; on all daily values R$^2\approx0.06$ (most variation is a common level that moves with regimes).
+  \item ``Fixed $p=2$ beats adaptive at long horizons'' --- that old comparison \textbf{forgot to scale daily volatility by $\sqrt{h}$}. Corrected, no fixed power clearly wins (ranking depends on the loss). Say: ``my forecasting evaluation had a scaling error and is being redone; the horizon law is unaffected.''
+  \item ``BTC, ETH and SOL all follow the law'' --- in the main study only BTC does.
+  \item Sharpe 1.42 --- only if you can explain strategy, data, costs and test period in 30 seconds.
+  \item Anything about remote work, GPA, or politics.
+\end{itemize}
+
+\section{Likely questions --- one-line answers}
+\begin{itemize}
+  \item \textbf{Why Gaussians, not a neural net?} Exact closed-form derivatives, interpretable parameters, grid-free, very compact, fast GPU refits; and the turbulence work tells us where they fail and how to fix it (anisotropy).
+  \item \textbf{What data?} Deribit (dominant crypto options venue): free public API snapshots now; historical data from a vendor under the funded project.
+  \item \textbf{How do you know it works?} Diagnostics: price error on held-out strikes; butterfly/calendar violations; negative density mass; local-vol roughness; Greek stability; compression ratio. Benchmarks: SVI/SSVI and neural smoothers.
+  \item \textbf{Is the turbulence link real?} It is an \emph{analogy}: both are multiscale, intermittent, heavy-tailed, and derivative quantities are what break under compression. Not an identity --- say so.
+  \item \textbf{What can you do in 5 months?} Month 1 data+baselines; 2--3 Gaussian surfaces and compression study; 4 stress-complexity and tracking; 5 forecasting, paper, code.
+\end{itemize}
+
+\section{Questions to ask him (pick 3--4)}
+\begin{enumerate}
+  \item What is the funding source, and what does it want to see (paper, software, a specific market)?
+  \item Would it cover travel and living costs for an on-site stay from January to May 2027?
+  \item Which part of the proposal interests you most, and what would you change?
+  \item Would I work with anyone in your group (for example Dhanush Shenoy on the Gaussian code)?
+  \item What paperwork or visa steps would be needed on the Technion side, and when would funding be decided?
+\end{enumerate}
+
+\section{Logistics and etiquette}
+\begin{itemize}
+  \item Israeli workweek is Sunday--Thursday; Friday and Saturday are the weekend. Communication is direct and informal: short, concrete answers are respected; it is fine to say ``I don't know yet, I will check''.
+  \item Address him as ``Professor Frankel'' until he suggests otherwise. Join 3 minutes early, camera on, quiet room, good light, headphones.
+  \item Have open and ready to screen-share: the proposal PDF, the findings summary, and the network figures.
+  \item Let him talk; take notes; end by summarising the agreed next steps and the date you will deliver them.
+  \item Within 24 hours: short thank-you email with the agreed next steps.
+\end{itemize}
+\end{document}

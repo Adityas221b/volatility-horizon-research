@@ -1,0 +1,214 @@
+\documentclass[10.5pt]{article}
+\usepackage[a4paper,left=0.85in,right=0.85in,top=0.7in,bottom=0.7in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{float}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1.5pt, parsep=0pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=1.5pt, parsep=0pt, topsep=2pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\vspace{-0.6em}\rule{\textwidth}{0.4pt}]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{5pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Horizon-Dependent Optimal Power in Crypto Volatility Measurement}\\[3pt]
+{\large Findings, method and empirical evaluation}\\[5pt]
+Aditya Singh, BITS Pilani (India) \quad $|$ \quad \href{mailto:spirokinetics@gmail.com}{spirokinetics@gmail.com} \quad $|$ \quad October 2026
+\end{center}
+
+\textbf{Summary.} I study which power of absolute returns gives the backward-looking volatility measure that best tracks future realised volatility in BTC, ETH and SOL. For Bitcoin, the average optimal power falls with the forecast horizon as $p^*(h)\approx 0.960\,h^{-0.136}$; the decline is robust across estimation windows, although the exact exponent is not. Large, persistent departures from this profile happen in turbulent episodes and are associated with high volatility-of-volatility and deep drawdowns. As a forecaster, an adaptive power helps at a one-day horizon but loses to plain variance at longer horizons. ETH and SOL show no clear horizon law, and the optimal powers of the three coins co-move only weakly. All results are out-of-sample (walk-forward).
+
+\section{Motivation and question}
+Volatility is usually measured with a fixed power of absolute deviations: $p=2$ (standard deviation) or, more robustly, $p=1$ (mean absolute deviation). Lower powers down-weight large jumps; higher powers emphasise them. Crypto returns are heavy-tailed and switch between calm and turbulent periods, so there is no reason why one fixed power should be best at every horizon and in every regime. I asked three questions:
+\begin{enumerate}
+  \item Which power $p$ makes a trailing volatility measure track \emph{future} realised volatility best?
+  \item Does this optimal power $p^*$ depend on the forecast horizon?
+  \item Does it change with market conditions, and can that be used to forecast volatility better?
+\end{enumerate}
+
+\section{Data}
+Daily close prices from Yahoo Finance: BTC-USD (from September 2014), ETH-USD (from November 2017 in Yahoo's series) and SOL-USD (from April 2020), up to September 2026. I use daily log returns $r_t=\log(P_t/P_{t-1})$. After the 504-day burn-in, the walk-forward samples are 3{,}845 days for BTC, 2{,}696 for ETH and 1{,}813 for SOL, each at five horizons.
+
+\section{Method: defining and estimating the optimal power}
+\subsection{The power measure}
+For a power $p>0$ and a trailing window of $n=252$ trading days ending at $t$,
+\[
+V_t(p)=\frac{1}{n}\sum_{i=1}^{n}\lvert r_{t-i}-\mu_t\rvert^{p},\qquad M_t(p)=V_t(p)^{1/p},
+\]
+where $\mu_t$ is the window mean. $M_t(p)$ is a volatility measure on the scale of returns for every $p$: $M_t(2)$ is the standard deviation, $M_t(1)$ the mean absolute deviation. As $p$ grows, $M_t(p)$ is increasingly dominated by the largest absolute returns in the window.
+
+\subsection{The target}
+For horizon $h\in\{1,3,7,14,30\}$ days, the target is the realised volatility over the next $h$ days,
+\[
+RV_{t,h}=\Big(\textstyle\sum_{j=0}^{h-1} r_{t+j}^2\Big)^{1/2}.
+\]
+
+\subsection{Selecting $p^*$}
+On a grid of 49 powers from 0.10 to 3.00 (step 0.05, then 0.10 above 2), I compare each series $M_s(p)$ with the target $RV_{s,h}$ over the training sample. Because $M_s(p)$ and $RV_{s,h}$ live on different scales (and $M_s(p)$ changes scale with $p$), both are z-scored over the training sample before comparing them. The loss is the mean absolute error between the z-scored series, and
+\[
+p^*_{t,h}=\arg\min_{p}\;\frac{1}{|T_t|}\sum_{s\in T_t}\Big|\,z\big(M_s(p)\big)-z\big(RV_{s,h}\big)\Big|,
+\]
+where $T_t$ is the training sample available at $t$. Because of the z-scoring, $p^*$ measures which power best tracks the \emph{dynamics} (timing and relative size) of future volatility, not its level.
+
+\subsection{Walk-forward design}
+$p^*_{t,h}$ is re-estimated every day using only data before $t$ (expanding window, minimum 504 days); rolling windows of 252, 504 and 756 days are robustness checks. This gives a daily time series of $p^*$ for each asset and horizon, which is the object studied below. One caveat: the last $h-1$ targets in each training window extend slightly past $t$ (see Section~\ref{sec:lim}).
+
+\subsection{What the loss surface looks like}
+Figure~\ref{fig:loss} shows the loss as a function of $p$ for BTC, computed on the full sample. Two points stand out. First, the minimum moves to the left as the horizon grows: around $p\approx1$ for short horizons, lower for long ones. Second, the curve is \emph{flat} near its minimum: powers between about 0.2 and 1.2 differ by less than 2\% in loss, while powers near 2--3 are 6--7\% worse. So $p^*$ is weakly identified within the low-power region, which explains part of its time variation, while very high powers are clearly rejected on average.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig5_loss_curves.pdf}
+\caption{BTC: z-scored MAE as a function of $p$ (relative to its minimum) for each horizon, full sample. Dots mark the minimum.}
+\label{fig:loss}
+\end{figure}
+
+\section{Results}
+\subsection{A horizon power law for Bitcoin}
+Averaging the walk-forward $p^*$ over time at each horizon, BTC's optimal power declines smoothly with the horizon (Figure~\ref{fig:law}):
+\[
+p^*(h)\approx 0.960\,h^{-0.136}\quad (R^2\approx0.91 \text{ across the five horizon means}).
+\]
+Short horizons favour powers close to 1, which are robust to jumps but still responsive; longer horizons favour lower powers, which weight typical moves more heavily than rare extremes. This is intuitive: over a single day, recent large moves carry information about the next day, while over a month the influence of individual jumps averages out.
+
+\textbf{The law is specific to BTC.} For ETH ($b=-0.03$, $R^2\approx0$) and SOL ($b=-0.03$, $R^2\approx0.48$), the horizon profile is nearly flat. The $R^2$ describes the average profile; the daily values of $p^*$ scatter widely around it (observation-level $R^2\approx0.06$), as the distributions in Figure~\ref{fig:dist} show.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{fig1_horizon_law.pdf}
+\caption{Mean walk-forward $p^*$ by horizon (log-log scale) with fitted power laws.}
+\label{fig:law}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig6_pstar_distribution.pdf}
+\caption{Distribution of daily $p^*$ by horizon (boxes: interquartile range; lines: median; whiskers: 1.5 IQR).}
+\label{fig:dist}
+\end{figure}
+
+\subsection{$p^*$ moves in long episodes}
+Figure~\ref{fig:time} shows BTC's daily $p^*$. It does not fluctuate randomly around the horizon law: it stays close to it for long stretches and then departs for weeks or months. The largest departures, where $p^*$ jumps towards 2--3, occur in turbulent periods, most clearly March--June 2020 and parts of 2017 and 2019. Change-point detection (PELT) on $p^*$ and a Gaussian mixture model identify the same episodes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig2_btc_pstar_time.pdf}
+\caption{BTC walk-forward $p^*$ for $h=1,7,30$. Dashed: horizon-law prediction. Shaded: days with $|p^*-p^*(h)|>0.75$.}
+\label{fig:time}
+\end{figure}
+
+\textbf{How persistent is $p^*$, and how much of that is construction?} With an expanding window, each day's $p^*$ is estimated on almost the same data as the day before, so persistence is partly mechanical. Figure~\ref{fig:pers} separates the two: the expanding-window series has lag-1 autocorrelation $\approx0.999$, while $p^*$ estimated on non-overlapping 100-day blocks still has lag-1 autocorrelation $\approx0.87$ that decays to zero within about 20 days. So $p^*$ is genuinely persistent over a few weeks, which matches the episode structure in Figure~\ref{fig:time}, but the near-unit-root persistence of the expanding series is mostly an artefact.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{fig11_persistence.pdf}
+\caption{BTC: autocorrelation of $p^*$ for expanding, rolling and non-overlapping estimation windows.}
+\label{fig:pers}
+\end{figure}
+
+\subsection{Dependence on volatility regimes}
+I classify each day as Low, Normal or High volatility by where the trailing 252-day realised volatility falls relative to its own rolling 33rd and 67th percentiles. Figure~\ref{fig:reg} shows mean $p^*$ by horizon and regime. For BTC at short horizons, $p^*$ is clearly higher in the High-volatility regime (1.08 vs 0.87 and 0.72 at $h=1$): when markets are turbulent, recent large moves are informative about the next days, so a higher power that emphasises them tracks future volatility better. At longer horizons the regime effect fades. For ETH and SOL the pattern is weaker and less systematic.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig7_regime_heatmap.pdf}
+\caption{Mean $p^*$ by horizon and volatility regime.}
+\label{fig:reg}
+\end{figure}
+
+\subsection{What drives the departures: volatility-of-volatility and drawdowns}
+To characterise the departures, I compare days where $|p^*-p^*(h)|>0.75$ (``deviation episodes'') with all other days, using only lagged 21-day features (BTC, all horizons). Among about 20 candidate features, the strongest separator is volatility-of-volatility (Figure~\ref{fig:vov}): mean 0.0089 vs 0.0048, Cohen's $d=0.95$, Welch $p\approx10^{-27}$ (Mann--Whitney and Kolmogorov--Smirnov tests agree). The medians are similar (0.0040 vs 0.0037), so the difference comes from a heavy upper tail: \emph{the horizon law breaks down when volatility itself becomes unstable}. Extreme daily losses and 99\% Value-at-Risk are the next strongest features ($|d|\approx0.65$--$0.69$), while kurtosis and skewness add little ($|d|<0.2$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\textwidth]{fig3_volofvol.pdf}
+\caption{21-day volatility-of-volatility on normal days vs deviation episodes (BTC).}
+\label{fig:vov}
+\end{figure}
+
+Across the whole sample, drawdown is the most consistent correlate of $p^*$ (Figure~\ref{fig:dd}): deeper drawdowns go with higher $p^*$ (Spearman $\rho=-0.60$ for BTC at $h=7$; $-0.45$ to $-0.68$ across BTC and ETH horizons). The colour coding shows that this relationship is partly a time effect, because the deep drawdowns are concentrated in particular years (2018--2019, 2022), so it should be read as descriptive rather than causal.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{fig8_drawdown.pdf}
+\caption{BTC $p^*$ ($h=7$) against the current drawdown from the running peak, coloured by year.}
+\label{fig:dd}
+\end{figure}
+
+\subsection{Robustness to the estimation window}
+Figure~\ref{fig:rob} repeats the BTC analysis with rolling windows of 252, 504 and 756 days. The decline of $p^*$ with horizon appears for every window ($b<0$ in all four cases), but both the level and the steepness depend on the window: rolling windows give higher powers (about 1.3--1.6, closer to variance) and flatter slopes ($b$ between $-0.02$ and $-0.12$). So the robust finding is the \emph{direction} (lower optimal power at longer horizons); the exponent $-0.136$ is specific to the expanding-window estimate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig9_window_robustness.pdf}
+\caption{BTC mean $p^*$ by horizon for different estimation windows, with fitted exponents $b$.}
+\label{fig:rob}
+\end{figure}
+
+\subsection{Cross-asset behaviour}
+Over the common sample (2021--2026), the optimal powers of the three coins differ in level and co-move only weakly (Figure~\ref{fig:cross}): the Spearman correlations of 30-day changes in $p^*$ are 0.23 (BTC--ETH), 0.13 (BTC--SOL) and 0.00 (ETH--SOL). In other words, each coin's ``best way to measure volatility'' evolves largely on its own, even though their volatilities are strongly connected: over the same period, daily returns correlate at 0.72--0.84 and 21-day volatilities at 0.66--0.78. This is one reason I think the cross-asset question is better posed at the level of volatility itself, through a network model, than at the level of $p^*$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig10_cross_asset.pdf}
+\caption{Left: $p^*$ at $h=7$ for BTC, ETH and SOL. Right: Spearman correlation of 30-day changes in $p^*$.}
+\label{fig:cross}
+\end{figure}
+
+\section{Empirical evaluation as a forecaster}
+Finally, I tested whether \emph{predicting} $p^*$ and using $M_t(\hat p^*)$ as the volatility forecast beats fixed powers out of sample. Models for $p^*$ included an OLS equation in $1/h$, log-volatility, kurtosis and drawdown; an AR(1)+state model; and linear and XGBoost quantile regressions, all estimated walk-forward. Forecasts were compared by MAE and Diebold--Mariano tests (225 pairwise tests).
+
+\begin{itemize}
+  \item At $h=1$ the adaptive power clearly beats variance: about 27\% lower MAE than fixed $p=2$ for BTC.
+  \item At $h\ge3$, \textbf{fixed $p=2$ (variance) beats every adaptive method}, by about 10--30\% in MAE (Figure~\ref{fig:mae}).
+  \item The AR(1)+state model predicts $p^*$ itself well (out-of-sample $R^2$ 0.48--0.71), but almost all of that comes from lagged $p^*$; volatility, kurtosis and drawdown add little beyond it.
+  \item The equation-based predictions regress towards the mean ($p\approx0.5$--$0.9$) and miss the episodes where the optimal power is high, which is exactly when getting it right matters most.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig4_forecast_mae.pdf}
+\caption{BTC out-of-sample volatility-forecast MAE by horizon, relative to fixed $p=2$.}
+\label{fig:mae}
+\end{figure}
+
+\section{Interpretation}
+\begin{itemize}
+  \item \textbf{Descriptively robust:} for BTC, the power that best tracks future volatility falls with the horizon, is higher in high-volatility regimes at short horizons, and departs from its usual profile in episodes of unstable volatility and deep drawdowns.
+  \item \textbf{Not yet a better forecaster:} because these departures are episodic and hard to predict from lagged features, a single well-chosen fixed power (variance) remains the better point forecast beyond one day.
+  \item \textbf{What this suggests:} the informative part is \emph{when} the usual relationship breaks (high volatility-of-volatility, drawdowns), which points to modelling regime-dependent dynamics and cross-asset transmission rather than refining $p$ itself.
+\end{itemize}
+
+\section{Limitations}
+\label{sec:lim}
+\begin{itemize}
+  \item The power law holds for BTC only, and its exponent depends on the estimation window.
+  \item The expanding window makes $p^*$ mechanically persistent; non-overlapping estimates show genuine but much shorter persistence.
+  \item The last $h-1$ targets in each training window overlap the forecast date; this small overlap will be purged (a gap of $h$ days) in the next version.
+  \item Only three assets and daily data; no intraday realised measures yet.
+  \item Each asset is modelled separately, so spillovers between assets are ignored.
+\end{itemize}
+
+\section{Proposed next step: network log-ARCH models for crypto}
+The deviation episodes coincide with market-wide stress, which suggests modelling volatility transmission between coins directly. With a network log-ARCH model I would like to:
+\begin{enumerate}
+  \item Build a cross-section of liquid crypto assets (BTC, ETH, SOL and further large coins), with network weights from return correlations and, alternatively, from on-chain flows between assets.
+  \item Estimate the spillover parameter and test whether it is larger in high volatility-of-volatility or deep-drawdown regimes, using regime-dependent or time-varying network weights.
+  \item Compare out-of-sample volatility forecasts with univariate GARCH/log-ARCH, fixed-$p$ measures and the adaptive measures above, using the same walk-forward and Diebold--Mariano framework.
+\end{enumerate}
+I would also use this setting to check whether the horizon dependence found for BTC appears in network-filtered volatility for other coins.
+
+\vspace{2pt}
+{\small\textit{Code}: Python (pandas, statsmodels, scikit-learn, ruptures, XGBoost). All figures and numbers in this summary are reproducible from the walk-forward pipeline, which I can share as a repository.}
+
+\end{document}

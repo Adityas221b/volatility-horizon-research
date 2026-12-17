@@ -1,0 +1,11 @@
+model,loss,better_sig,worse_sig,mean_z
+A1 Euclidean (inv. dist.),abs,6,0,-1.4118573437475104
+A1 Euclidean (inv. dist.),sq,12,0,-2.029032450365825
+A2 Correlation (inv. dist.),abs,6,0,-1.4178427776527884
+A2 Correlation (inv. dist.),sq,12,0,-2.025909343376664
+B3 Correlation 3-NN,abs,0,1,-0.1694989754421361
+B3 Correlation 3-NN,sq,1,0,-0.5866466618915188
+B5 Correlation 5-NN,abs,1,0,-0.4682346159857178
+B5 Correlation 5-NN,sq,3,0,-0.902522923201328
+Regime network (A2),abs,7,0,-1.5674691973824026
+Regime network (A2),sq,14,0,-2.2011732534167896
